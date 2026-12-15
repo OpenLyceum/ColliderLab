@@ -65,6 +65,7 @@ export class DetectorTracksLayer extends Node {
       });
       path.mouseArea = shape.getStrokedShape(new LineStyles({ lineWidth: DETECTOR_VIEW.HIT_AREA_WIDTH }));
       path.touchArea = path.mouseArea;
+      // pointer-only: keyboard users cycle tracks with the MeasurementPanel "Next track" button.
       path.addInputListener({ down: () => model.selectTrack(index) });
       const hits = track.hits.map(
         (h) =>
