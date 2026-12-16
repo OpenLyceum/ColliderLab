@@ -1,9 +1,9 @@
 {
   "title": "Collider Lab",
   "screens": {
-    "eventDisplay": "Event Display",
-    "bumpHunt": "Bump Hunt",
-    "energyFrontier": "Energy Frontier"
+    "eventDisplay": "Affichage des événements",
+    "bumpHunt": "Chasse au pic",
+    "energyFrontier": "Frontière énergétique"
   },
   "a11y": {
     "eventDisplay": {
