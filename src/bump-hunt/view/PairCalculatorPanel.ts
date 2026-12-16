@@ -11,6 +11,7 @@ import { PAIR_CALCULATOR_PANEL_SETTINGS } from "../../ColliderLabConstants.js";
 import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { GridBox, HBox, type Node, Text, VBox } from "scenerystack/scenery";
 import { RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import ColliderLabColors from "../../ColliderLabColors.js";
 import { BUMP_HUNT_LAYOUT, FONTS } from "../../ColliderLabConstants.js";
 import { FLAT_PANEL_PUSH_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../common/ColliderLabButtonOptions.js";
@@ -111,9 +112,11 @@ export class PairCalculatorPanel extends ColliderLabPanel {
         listener,
         accessibleName,
       });
-    const addButton = button(strings.addToHistogramStringProperty, a11y.controls.addStringProperty, () =>
-      model.addCurrentEvent(),
-    );
+    const pairAddedUtterance = new Utterance({ alert: a11y.responses.pairAddedStringProperty });
+    const addButton = button(strings.addToHistogramStringProperty, a11y.controls.addStringProperty, () => {
+      model.addCurrentEvent();
+      addButton.addAccessibleContextResponse(pairAddedUtterance);
+    });
     const nextButton = button(strings.nextEventStringProperty, a11y.controls.nextStringProperty, () =>
       model.nextEvent(),
     );

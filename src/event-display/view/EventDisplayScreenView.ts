@@ -10,6 +10,7 @@ import { HBox, Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { AquaRadioButtonGroup, Checkbox, RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import ColliderLabColors from "../../ColliderLabColors.js";
 import { B_FIELD, CONTROLS, EVENT_DISPLAY_LAYOUT, FONTS, SCREEN_VIEW_MARGIN } from "../../ColliderLabConstants.js";
 import {
@@ -111,6 +112,7 @@ export class EventDisplayScreenView extends ScreenView {
         orientation: "horizontal",
         spacing: EVENT_DISPLAY_LAYOUT.MODE_RADIO_SPACING,
         accessibleName: a11y.controls.modeStringProperty,
+        accessibleHelpText: a11y.controls.modeHelpTextStringProperty,
       },
     );
     const processGroup = new AquaRadioButtonGroup(
@@ -126,12 +128,17 @@ export class EventDisplayScreenView extends ScreenView {
         orientation: "horizontal",
         spacing: EVENT_DISPLAY_LAYOUT.PROCESS_RADIO_SPACING,
         accessibleName: a11y.controls.processStringProperty,
+        accessibleHelpText: a11y.controls.processHelpTextStringProperty,
       },
     );
+    const newEventUtterance = new Utterance({ alert: a11y.responses.newEventStringProperty });
     const newEventButton = new RectangularPushButton({
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
       content: new Text(strings.newEventStringProperty, { font: FONTS.PANEL, fill: LIGHT_SURFACE_TEXT_FILL }),
-      listener: () => model.newEvent(),
+      listener: () => {
+        model.newEvent();
+        this.addAccessibleContextResponse(newEventUtterance);
+      },
       accessibleName: a11y.controls.newEventStringProperty,
     });
     const exploreRow = new VBox({
@@ -150,6 +157,7 @@ export class EventDisplayScreenView extends ScreenView {
       },
       numberDisplayOptions: { decimalPlaces: 1, valuePattern: "{{value}} T" },
       accessibleName: a11y.controls.bFieldStringProperty,
+      accessibleHelpText: a11y.controls.bFieldHelpTextStringProperty,
     });
     const checkbox = (property: BooleanProperty, text: typeof strings.showMissingPtStringProperty) =>
       new Checkbox(property, label(text), { ...COLLIDER_LAB_CHECKBOX_OPTIONS, accessibleName: text });
@@ -206,6 +214,21 @@ export class EventDisplayScreenView extends ScreenView {
       },
       right: this.layoutBounds.maxX - SCREEN_VIEW_MARGIN,
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
+    });
+
+    const trackSelectedUtterance = new Utterance({ alert: a11y.responses.trackSelectedStringProperty });
+    model.selectedTrackProperty.lazyLink((selected) => {
+      if (selected !== null) {
+        this.addAccessibleContextResponse(trackSelectedUtterance);
+      }
+    });
+    const gameFeedbackUtterance = new Utterance();
+    model.gameStateProperty.lazyLink((state) => {
+      if (state === "right" || state === "wrong") {
+        gameFeedbackUtterance.alert =
+          state === "right" ? a11y.responses.guessRightStringProperty : a11y.responses.guessWrongStringProperty;
+        this.addAccessibleContextResponse(gameFeedbackUtterance);
+      }
     });
 
     this.children = [detector, legend, rightColumn, resetAllButton];

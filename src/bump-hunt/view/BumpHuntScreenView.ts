@@ -127,7 +127,11 @@ export class BumpHuntScreenView extends ScreenView {
           options: { accessibleName: strings.modeFullStringProperty },
         },
       ] as const,
-      { ...radioOptions, accessibleName: a11y.controls.fillModeStringProperty },
+      {
+        ...radioOptions,
+        accessibleName: a11y.controls.fillModeStringProperty,
+        accessibleHelpText: a11y.controls.fillModeHelpTextStringProperty,
+      },
     );
     const rangeGroup = new AquaRadioButtonGroup(
       model.viewRangeProperty,
@@ -143,7 +147,11 @@ export class BumpHuntScreenView extends ScreenView {
           options: { accessibleName: strings.viewZStringProperty },
         },
       ] as const,
-      { ...radioOptions, accessibleName: a11y.controls.viewRangeStringProperty },
+      {
+        ...radioOptions,
+        accessibleName: a11y.controls.viewRangeStringProperty,
+        accessibleHelpText: a11y.controls.viewRangeHelpTextStringProperty,
+      },
     );
     const labelsCheckbox = new Checkbox(model.showResonanceLabelsProperty, label(strings.showLabelsStringProperty), {
       ...COLLIDER_LAB_CHECKBOX_OPTIONS,
@@ -219,6 +227,7 @@ export class BumpHuntScreenView extends ScreenView {
       shiftKeyboardStep: rateStep,
       pageKeyboardStep: BUMP_HUNT.LOG_RATE_PAGE_STEP,
       accessibleName: a11y.controls.streamRateStringProperty,
+      accessibleHelpText: a11y.controls.streamRateHelpTextStringProperty,
     });
     const streamPanel = new ColliderLabPanel(
       new VBox({

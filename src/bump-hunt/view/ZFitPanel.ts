@@ -12,6 +12,7 @@ import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { HBox, Text, VBox } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
 import { RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import ColliderLabColors from "../../ColliderLabColors.js";
 import { BUMP_HUNT, BUMP_HUNT_LAYOUT, FONTS, Z_FIT } from "../../ColliderLabConstants.js";
 import { FLAT_PANEL_PUSH_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../common/ColliderLabButtonOptions.js";
@@ -49,17 +50,25 @@ export class ZFitPanel extends ColliderLabPanel {
           valuePattern: `{{value}} ${strings.gevUnitStringProperty.value}`,
         },
         accessibleName: a11y.controls.resolutionStringProperty,
+        accessibleHelpText: a11y.controls.resolutionHelpTextStringProperty,
       },
     );
 
+    const fitUtterance = new Utterance();
     const fitButton = new RectangularPushButton({
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
       content: new Text(strings.fitZStringProperty, { font: FONTS.PANEL, fill: LIGHT_SURFACE_TEXT_FILL }),
       listener: () => {
         model.viewRangeProperty.value = "z";
         model.fitZ();
+        fitUtterance.alert =
+          model.fitResultProperty.value !== null
+            ? a11y.responses.fitCompleteStringProperty
+            : a11y.responses.fitTooFewStringProperty;
+        fitButton.addAccessibleContextResponse(fitUtterance);
       },
       accessibleName: a11y.controls.fitStringProperty,
+      accessibleHelpText: a11y.controls.fitHelpTextStringProperty,
     });
 
     const pick = (f: (r: NonNullable<typeof model.fitResultProperty.value>) => string) =>

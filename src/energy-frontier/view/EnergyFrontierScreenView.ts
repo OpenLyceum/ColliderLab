@@ -13,6 +13,7 @@ import { GridBox, Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { AquaRadioButtonGroup, HSlider } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import ColliderLabColors from "../../ColliderLabColors.js";
 import {
   CONTROLS,
@@ -95,8 +96,13 @@ export class EnergyFrontierScreenView extends ScreenView {
         spacing: ENERGY_FRONTIER_LAYOUT.BEAM_RADIO_SPACING,
         radioButtonOptions: { radius: CONTROLS.RADIO_RADIUS },
         accessibleName: a11y.controls.beamStringProperty,
+        accessibleHelpText: a11y.controls.beamHelpTextStringProperty,
       },
     );
+    const beamChangedUtterance = new Utterance({ alert: a11y.responses.beamChangedStringProperty });
+    model.beamProperty.lazyLink(() => {
+      this.addAccessibleContextResponse(beamChangedUtterance);
+    });
     const slider = new HSlider(model.logEnergyProperty, LOG_ENERGY_RANGE, {
       ...COLLIDER_LAB_SLIDER_OPTIONS,
       constrainValue: (v: number) =>
@@ -104,6 +110,7 @@ export class EnergyFrontierScreenView extends ScreenView {
       keyboardStep: ENERGY_FRONTIER.LOG_SLIDER_KEYBOARD_STEP,
       pageKeyboardStep: ENERGY_FRONTIER.LOG_SLIDER_PAGE_STEP,
       accessibleName: a11y.controls.energyStringProperty,
+      accessibleHelpText: a11y.controls.energyHelpTextStringProperty,
     });
     const energyText = rich(true);
     const fixedText = rich();

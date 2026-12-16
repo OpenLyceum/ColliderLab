@@ -15,13 +15,24 @@
       "currentDetailsPattern": "Event with {{tracks}} tracks and {{deposits}} calorimeter deposits; missing transverse momentum {{missing}} GeV.",
       "controls": {
         "mode": "Mode",
+        "modeHelpText": "Switch between Explore mode and the What was this? identification game.",
         "process": "Collision type",
+        "processHelpText": "Choose which particle decay process to simulate.",
         "newEvent": "Generate a new event",
         "bField": "Magnetic field",
+        "bFieldHelpText": "Adjust the magnetic field strength to change how tightly charged particle tracks curve.",
         "nextTrack": "Select the next track",
+        "nextTrackHelpText": "Cycle through charged particle tracks to measure their curvature and transverse momentum.",
         "bank": "Add this decay to the lifetime estimate",
+        "bankHelpText": "Record this K-short proper time in the running lifetime average.",
         "guessPattern": "Guess {{process}}",
         "nextRound": "Next event"
+      },
+      "responses": {
+        "newEvent": "New collision event generated.",
+        "trackSelected": "Selected a track for curvature measurement.",
+        "guessRight": "Correct! The collision process has been identified.",
+        "guessWrong": "Not quite. Check the revealed particle signature for this event."
       }
     },
     "bumpHunt": {
@@ -33,15 +44,25 @@
       "currentDetailsPattern": "The histogram holds {{count}} events.",
       "controls": {
         "fillMode": "Fill mode",
+        "fillModeHelpText": "Choose whether to add one muon pair at a time, stream events continuously, or load all 100 000 CMS events.",
         "viewRange": "Mass range",
+        "viewRangeHelpText": "Switch between the full logarithmic mass spectrum and a linear zoom on the Z boson peak.",
         "streamPlayPause": "Stream events",
         "streamRate": "Stream rate",
+        "streamRateHelpText": "Adjust how many muon pairs per second stream into the histogram.",
         "resolution": "Detector resolution",
+        "resolutionHelpText": "Set the assumed detector mass resolution used when fitting the Z peak.",
         "fit": "Fit the Z peak",
+        "fitHelpText": "Fit the peak near 91 GeV to measure the Z boson mass, width, and lifetime.",
         "add": "Add this pair to the histogram",
         "next": "Show the next event",
         "clear": "Clear the histogram",
         "labels": "Label resonances"
+      },
+      "responses": {
+        "pairAdded": "Muon pair added to the histogram.",
+        "fitComplete": "Z boson peak fit updated with mass, width, and lifetime.",
+        "fitTooFew": "Too few events near 91 GeV to fit the Z peak."
       }
     },
     "energyFrontier": {
@@ -53,7 +74,12 @@
       "currentDetailsPattern": "Beam energy {{energy}} GeV: fixed target gives {{fixed}} GeV, a collider gives {{collider}} GeV.",
       "controls": {
         "beam": "Beam particle",
-        "energy": "Beam energy, logarithmic"
+        "beamHelpText": "Choose whether to collide protons or electrons.",
+        "energy": "Beam energy, logarithmic",
+        "energyHelpText": "Adjust the beam energy logarithmically to compare fixed-target and collider collision energies."
+      },
+      "responses": {
+        "beamChanged": "Beam particle updated; collision curves and particle thresholds refreshed."
       }
     }
   },

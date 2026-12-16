@@ -15,13 +15,24 @@
       "currentDetailsPattern": "Événement avec {{tracks}} traces et {{deposits}} dépôts calorimétriques ; quantité de mouvement transverse manquante {{missing}} GeV.",
       "controls": {
         "mode": "Mode",
+        "modeHelpText": "Basculer entre le mode Explorer et le jeu d’identification Qu’est-ce que c’était ?.",
         "process": "Type de collision",
+        "processHelpText": "Choisir quel processus de désintégration de particules simuler.",
         "newEvent": "Produire un nouvel événement",
         "bField": "Champ magnétique",
+        "bFieldHelpText": "Ajuster l’intensité du champ magnétique pour modifier la courbure des traces chargées.",
         "nextTrack": "Sélectionner la trace suivante",
+        "nextTrackHelpText": "Parcourir les traces de particules chargées pour mesurer leur courbure et leur quantité de mouvement transverse.",
         "bank": "Ajouter cette désintégration à l’estimation",
+        "bankHelpText": "Enregistrer ce temps propre du kaon K⁰S dans la moyenne courante de la durée de vie.",
         "guessPattern": "Proposer {{process}}",
         "nextRound": "Événement suivant"
+      },
+      "responses": {
+        "newEvent": "Nouvel événement de collision généré.",
+        "trackSelected": "Trace sélectionnée pour la mesure de courbure.",
+        "guessRight": "Bravo ! Le processus de collision a été identifié.",
+        "guessWrong": "Pas tout à fait. Vérifiez la signature de particules révélée pour cet événement."
       }
     },
     "bumpHunt": {
@@ -33,15 +44,25 @@
       "currentDetailsPattern": "L’histogramme contient {{count}} événements.",
       "controls": {
         "fillMode": "Mode de remplissage",
+        "fillModeHelpText": "Choisir d’ajouter une paire de muons à la fois, d’alimenter en flux continu ou de charger les 100 000 événements CMS.",
         "viewRange": "Plage de masse",
+        "viewRangeHelpText": "Basculer entre le spectre de masse logarithmique complet et un zoom linéaire sur le pic du boson Z.",
         "streamPlayPause": "Flux d’événements",
         "streamRate": "Débit du flux",
+        "streamRateHelpText": "Ajuster le nombre de paires de muons ajoutées par seconde à l’histogramme.",
         "resolution": "Résolution du détecteur",
+        "resolutionHelpText": "Régler la résolution en masse du détecteur utilisée lors de l’ajustement du pic du Z.",
         "fit": "Ajuster le pic du Z",
+        "fitHelpText": "Ajuster le pic près de 91 GeV pour mesurer la masse, la largeur et la durée de vie du boson Z.",
         "add": "Ajouter cette paire à l’histogramme",
         "next": "Afficher l’événement suivant",
         "clear": "Effacer l’histogramme",
         "labels": "Identifier les résonances"
+      },
+      "responses": {
+        "pairAdded": "Paire de muons ajoutée à l’histogramme.",
+        "fitComplete": "Ajustement du pic du boson Z mis à jour avec la masse, la largeur et la durée de vie.",
+        "fitTooFew": "Trop peu d’événements près de 91 GeV pour ajuster le pic du Z."
       }
     },
     "energyFrontier": {
@@ -53,7 +74,12 @@
       "currentDetailsPattern": "Énergie du faisceau {{energy}} GeV : la cible fixe donne {{fixed}} GeV, un collisionneur {{collider}} GeV.",
       "controls": {
         "beam": "Particule du faisceau",
-        "energy": "Énergie du faisceau, logarithmique"
+        "beamHelpText": "Choisir de faire entrer en collision des protons ou des électrons.",
+        "energy": "Énergie du faisceau, logarithmique",
+        "energyHelpText": "Ajuster l’énergie du faisceau de façon logarithmique pour comparer les énergies de collision sur cible fixe et en collisionneur."
+      },
+      "responses": {
+        "beamChanged": "Particule du faisceau mise à jour ; courbes de collision et seuils de production actualisés."
       }
     }
   },

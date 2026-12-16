@@ -15,13 +15,24 @@
       "currentDetailsPattern": "Evento con {{tracks}} trazas y {{deposits}} depósitos en los calorímetros; momento transverso faltante {{missing}} GeV.",
       "controls": {
         "mode": "Modo",
+        "modeHelpText": "Alternar entre el modo Explorar y el juego de identificación ¿Qué fue esto?.",
         "process": "Tipo de colisión",
+        "processHelpText": "Elegir qué proceso de desintegración de partículas simular.",
         "newEvent": "Generar un evento nuevo",
         "bField": "Campo magnético",
+        "bFieldHelpText": "Ajustar la intensidad del campo magnético para cambiar cuánto se curvan las trazas cargadas.",
         "nextTrack": "Seleccionar la traza siguiente",
+        "nextTrackHelpText": "Recorrer las trazas de partículas cargadas para medir su curvatura y su momento transverso.",
         "bank": "Añadir esta desintegración a la estimación",
+        "bankHelpText": "Registrar este tiempo propio del kaón K⁰S en el promedio acumulado de vida media.",
         "guessPattern": "Proponer {{process}}",
         "nextRound": "Evento siguiente"
+      },
+      "responses": {
+        "newEvent": "Se generó un nuevo evento de colisión.",
+        "trackSelected": "Traza seleccionada para medir su curvatura.",
+        "guessRight": "¡Correcto! Se identificó el proceso de colisión.",
+        "guessWrong": "No exactamente. Revise la firma de partículas revelada para este evento."
       }
     },
     "bumpHunt": {
@@ -33,15 +44,25 @@
       "currentDetailsPattern": "El histograma contiene {{count}} eventos.",
       "controls": {
         "fillMode": "Modo de llenado",
+        "fillModeHelpText": "Elegir si se añade un par de muones a la vez, se transmiten eventos en flujo continuo o se cargan los 100 000 eventos de CMS.",
         "viewRange": "Rango de masa",
+        "viewRangeHelpText": "Alternar entre el espectro logarítmico completo de masa y un acercamiento lineal en el pico del bosón Z.",
         "streamPlayPause": "Flujo de eventos",
         "streamRate": "Ritmo del flujo",
+        "streamRateHelpText": "Ajustar cuántos pares de muones por segundo se añaden al histograma.",
         "resolution": "Resolución del detector",
+        "resolutionHelpText": "Fijar la resolución en masa del detector usada al ajustar el pico del Z.",
         "fit": "Ajustar el pico del Z",
+        "fitHelpText": "Ajustar el pico cerca de 91 GeV para medir la masa, la anchura y la vida media del bosón Z.",
         "add": "Añadir este par al histograma",
         "next": "Mostrar el evento siguiente",
         "clear": "Borrar el histograma",
         "labels": "Etiquetar resonancias"
+      },
+      "responses": {
+        "pairAdded": "Par de muones añadido al histograma.",
+        "fitComplete": "Ajuste del pico del bosón Z actualizado con masa, anchura y vida media.",
+        "fitTooFew": "Muy pocos eventos cerca de 91 GeV para ajustar el pico del Z."
       }
     },
     "energyFrontier": {
@@ -53,7 +74,12 @@
       "currentDetailsPattern": "Energía del haz {{energy}} GeV: el blanco fijo da {{fixed}} GeV, un colisionador {{collider}} GeV.",
       "controls": {
         "beam": "Partícula del haz",
-        "energy": "Energía del haz, logarítmica"
+        "beamHelpText": "Elegir si se hacen colisionar protones o electrones.",
+        "energy": "Energía del haz, logarítmica",
+        "energyHelpText": "Ajustar la energía del haz en escala logarítmica para comparar las energías de colisión de blanco fijo y colisionador."
+      },
+      "responses": {
+        "beamChanged": "Partícula del haz actualizada; se refrescaron las curvas de colisión y los umbrales de producción."
       }
     }
   },

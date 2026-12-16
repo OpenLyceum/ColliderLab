@@ -36,6 +36,7 @@ export class MeasurementPanel extends ColliderLabPanel {
     const button = (
       label: typeof strings.nextTrackStringProperty,
       name: typeof a11y.controls.nextTrackStringProperty,
+      helpText: typeof a11y.controls.nextTrackHelpTextStringProperty,
       listener: () => void,
     ) =>
       new RectangularPushButton({
@@ -47,6 +48,7 @@ export class MeasurementPanel extends ColliderLabPanel {
         }),
         listener,
         accessibleName: name,
+        accessibleHelpText: helpText,
       });
 
     // ── track ──
@@ -54,13 +56,18 @@ export class MeasurementPanel extends ColliderLabPanel {
       font: FONTS.PANEL_BOLD,
       fill: ColliderLabColors.textColorProperty,
     });
-    const nextTrackButton = button(strings.nextTrackStringProperty, a11y.controls.nextTrackStringProperty, () => {
-      const count = model.eventProperty.value.tracks.length;
-      if (count > 0) {
-        const current = model.selectedTrackProperty.value;
-        model.selectTrack(current === null ? 0 : (current + 1) % count);
-      }
-    });
+    const nextTrackButton = button(
+      strings.nextTrackStringProperty,
+      a11y.controls.nextTrackStringProperty,
+      a11y.controls.nextTrackHelpTextStringProperty,
+      () => {
+        const count = model.eventProperty.value.tracks.length;
+        if (count > 0) {
+          const current = model.selectedTrackProperty.value;
+          model.selectTrack(current === null ? 0 : (current + 1) % count);
+        }
+      },
+    );
     const formula = new Text(strings.formulaStringProperty, {
       font: FONTS.FORMULA,
       fill: ColliderLabColors.textColorProperty,
@@ -80,7 +87,12 @@ export class MeasurementPanel extends ColliderLabPanel {
     const flight = rich();
     const kaonPt = rich();
     const properTime = rich(true);
-    const bankButton = button(strings.bankStringProperty, a11y.controls.bankStringProperty, () => model.bankKShort());
+    const bankButton = button(
+      strings.bankStringProperty,
+      a11y.controls.bankStringProperty,
+      a11y.controls.bankHelpTextStringProperty,
+      () => model.bankKShort(),
+    );
     const estimate = rich(true);
     estimate.fill = ColliderLabColors.fitCurveColorProperty;
     const note = new RichText(strings.kShortNoteStringProperty, {
