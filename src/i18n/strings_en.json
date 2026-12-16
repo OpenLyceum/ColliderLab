@@ -100,10 +100,8 @@
     "gevUnit": "GeV"
   },
   "eventDisplay": {
-    "modeTitle": "Mode",
     "explore": "Explore",
     "game": "What was this?",
-    "processTitle": "Collision",
     "zToMuMu": "Z → μ⁺μ⁻",
     "wToENu": "W → e ν",
     "pi0ToGammaGamma": "π⁰ → γγ",
