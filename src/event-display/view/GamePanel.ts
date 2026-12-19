@@ -5,6 +5,7 @@
  */
 
 import { Multilink, PatternStringProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, RichText, Text, VBox } from "scenerystack/scenery";
 import { RectangularPushButton } from "scenerystack/sun";
 import ColliderLabColors from "../../ColliderLabColors.js";
@@ -67,7 +68,7 @@ export class GamePanel extends ColliderLabPanel {
           ? ""
           : state === "right"
             ? strings.rightStringProperty.value
-            : strings.wrongPatternStringProperty.value.replace("{{answer}}", processLabel(event.process));
+            : StringUtils.fillIn(strings.wrongPatternStringProperty.value, { answer: processLabel(event.process) });
       feedback.fill = state === "right" ? ColliderLabColors.goodColorProperty : ColliderLabColors.badColorProperty;
     });
 
