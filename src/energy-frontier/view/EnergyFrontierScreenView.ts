@@ -9,6 +9,7 @@ import { ENERGY_FRONTIER_SCREEN_VIEW_SETTINGS } from "../../ColliderLabConstants
 
 import { Multilink } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
@@ -139,13 +140,16 @@ export class EnergyFrontierScreenView extends ScreenView {
         strings.fixedPatternStringProperty,
       ],
       (energy, fixed, collider, equivalent) => {
-        energyText.string = strings.beamEnergyPatternStringProperty.value.replace("{{value}}", formatEnergy(energy));
-        fixedText.string = strings.fixedPatternStringProperty.value.replace("{{value}}", formatEnergy(fixed));
-        colliderText.string = strings.colliderPatternStringProperty.value.replace("{{value}}", formatEnergy(collider));
-        equivalentText.string = strings.equivalentPatternStringProperty.value.replace(
-          "{{value}}",
-          formatEnergy(equivalent),
-        );
+        energyText.string = StringUtils.fillIn(strings.beamEnergyPatternStringProperty.value, {
+          value: formatEnergy(energy),
+        });
+        fixedText.string = StringUtils.fillIn(strings.fixedPatternStringProperty.value, { value: formatEnergy(fixed) });
+        colliderText.string = StringUtils.fillIn(strings.colliderPatternStringProperty.value, {
+          value: formatEnergy(collider),
+        });
+        equivalentText.string = StringUtils.fillIn(strings.equivalentPatternStringProperty.value, {
+          value: formatEnergy(equivalent),
+        });
         for (const child of reachGrid.children) {
           child.disposeSubtree();
         }

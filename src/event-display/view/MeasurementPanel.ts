@@ -8,6 +8,7 @@ import { MEASUREMENT_PANEL_SETTINGS } from "../../ColliderLabConstants.js";
  */
 
 import { Multilink } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, RichText, Text, VBox } from "scenerystack/scenery";
 import { RectangularPushButton } from "scenerystack/sun";
 import ColliderLabColors from "../../ColliderLabColors.js";
@@ -16,9 +17,6 @@ import { FLAT_PANEL_PUSH_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../c
 import { ColliderLabPanel } from "../../common/ColliderLabPanel.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { EventDisplayModel } from "../model/EventDisplayModel.js";
-
-const fill = (pattern: string, values: Record<string, string>): string =>
-  Object.entries(values).reduce((s, [k, v]) => s.replace(`{{${k}}}`, v), pattern);
 
 export class MeasurementPanel extends ColliderLabPanel {
   public readonly nextTrackButton: RectangularPushButton;
@@ -124,15 +122,15 @@ export class MeasurementPanel extends ColliderLabPanel {
           hits.string = strings.noTrackStringProperty.value;
           fit.string = sagitta.string = truth.string = "";
         } else {
-          hits.string = fill(strings.hitsPatternStringProperty.value, { count: `${track.hits.length}` });
+          hits.string = StringUtils.fillIn(strings.hitsPatternStringProperty.value, { count: `${track.hits.length}` });
           fit.string = measurement.fit
-            ? fill(strings.fitPatternStringProperty.value, {
+            ? StringUtils.fillIn(strings.fitPatternStringProperty.value, {
                 radius: measurement.fit.radius.toPrecision(MEASUREMENT_PANEL_SETTINGS.FIT_RADIUS_PRECISION),
                 pt: (measurement.fitPt ?? 0).toPrecision(MEASUREMENT_PANEL_SETTINGS.PT_SIGNIFICANT_FIGURES),
               })
             : "";
           sagitta.string = measurement.sagitta
-            ? fill(strings.sagittaPatternStringProperty.value, {
+            ? StringUtils.fillIn(strings.sagittaPatternStringProperty.value, {
                 chord: toFixed(measurement.sagitta.chord, MEASUREMENT_PANEL_SETTINGS.SAGITTA_DECIMAL_PLACES),
                 sagitta: (measurement.sagitta.sagitta * DISPLAY_UNITS.M_TO_MM).toPrecision(
                   MEASUREMENT_PANEL_SETTINGS.PT_SIGNIFICANT_FIGURES,
@@ -144,21 +142,21 @@ export class MeasurementPanel extends ColliderLabPanel {
               })
             : "";
           truth.string = showTruth
-            ? fill(strings.truePatternStringProperty.value, {
+            ? StringUtils.fillIn(strings.truePatternStringProperty.value, {
                 pt: measurement.truePt.toPrecision(MEASUREMENT_PANEL_SETTINGS.PT_SIGNIFICANT_FIGURES),
               })
             : "";
         }
         kBox.visible = kShort !== null && (mode === "explore" || showTruth);
         if (kShort) {
-          flight.string = fill(strings.flightPatternStringProperty.value, {
+          flight.string = StringUtils.fillIn(strings.flightPatternStringProperty.value, {
             value: toFixed(kShort.flightLength * DISPLAY_UNITS.M_TO_CM, 1),
           });
-          kaonPt.string = fill(strings.kaonPtPatternStringProperty.value, {
+          kaonPt.string = StringUtils.fillIn(strings.kaonPtPatternStringProperty.value, {
             value: toFixed(kShort.pt, MEASUREMENT_PANEL_SETTINGS.KAON_PT_DECIMAL_PLACES),
             gb: toFixed(kShort.gammaBeta, MEASUREMENT_PANEL_SETTINGS.KAON_PT_DECIMAL_PLACES),
           });
-          properTime.string = fill(strings.properTimePatternStringProperty.value, {
+          properTime.string = StringUtils.fillIn(strings.properTimePatternStringProperty.value, {
             value: toFixed(
               kShort.properTime / K_SHORT.DISPLAY_TIME_SCALE,
               MEASUREMENT_PANEL_SETTINGS.PROPER_TIME_DECIMAL_PLACES,
@@ -170,7 +168,7 @@ export class MeasurementPanel extends ColliderLabPanel {
         estimate.string =
           mean === null
             ? ""
-            : fill(strings.lifetimePatternStringProperty.value, {
+            : StringUtils.fillIn(strings.lifetimePatternStringProperty.value, {
                 count: `${times.length}`,
                 value: toFixed(mean / K_SHORT.DISPLAY_TIME_SCALE, MEASUREMENT_PANEL_SETTINGS.ESTIMATE_DECIMAL_PLACES),
               });

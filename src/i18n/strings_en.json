@@ -5,88 +5,6 @@
     "bumpHunt": "Bump Hunt",
     "energyFrontier": "Energy Frontier"
   },
-  "a11y": {
-    "eventDisplay": {
-      "screenSummary": {
-        "playArea": "The play area shows a particle detector seen along the beam: the tracker at the centre, then the electromagnetic and hadronic calorimeters, the solenoid, and the muon chambers. A collision event shows curved tracks, calorimeter deposits, muon hits and a missing-momentum arrow.",
-        "controlArea": "Choose Explore or the What was this? game, pick a collision type, make new events, change the magnetic field, and measure a selected track's curvature.",
-        "interactionHint": "Select a track to read its radius and momentum, then switch the field down and watch the tracks curl."
-      },
-      "currentDetailsPattern": "Event with {{tracks}} tracks and {{deposits}} calorimeter deposits; missing transverse momentum {{missing}} GeV.",
-      "controls": {
-        "mode": "Mode",
-        "modeHelpText": "Switch between Explore mode and the What was this? identification game.",
-        "process": "Collision type",
-        "processHelpText": "Choose which particle decay process to simulate.",
-        "newEvent": "Generate a new event",
-        "bField": "Magnetic field",
-        "bFieldHelpText": "Adjust the magnetic field strength to change how tightly charged particle tracks curve.",
-        "nextTrack": "Select the next track",
-        "nextTrackHelpText": "Cycle through charged particle tracks to measure their curvature and transverse momentum.",
-        "bank": "Add this decay to the lifetime estimate",
-        "bankHelpText": "Record this K-short proper time in the running lifetime average.",
-        "guessPattern": "Guess {{process}}",
-        "nextRound": "Next event"
-      },
-      "responses": {
-        "newEvent": "New collision event generated.",
-        "trackSelected": "Selected a track for curvature measurement.",
-        "guessRight": "Correct! The collision process has been identified.",
-        "guessWrong": "Not quite. Check the revealed particle signature for this event."
-      }
-    },
-    "bumpHunt": {
-      "screenSummary": {
-        "playArea": "The play area shows a histogram of the invariant mass of muon pairs recorded by the CMS detector in 2011. Peaks mark particles that decayed into two muons.",
-        "controlArea": "Controls choose how the histogram is filled, one pair at a time, as a stream, or all at once, and switch between the full spectrum and the Z region. A fit panel measures the Z boson's mass, width and lifetime.",
-        "interactionHint": "Add a few pairs by hand, then stream events and watch the peaks appear."
-      },
-      "currentDetailsPattern": "The histogram holds {{count}} events.",
-      "controls": {
-        "fillMode": "Fill mode",
-        "fillModeHelpText": "Choose whether to add one muon pair at a time, stream events continuously, or load all 100 000 CMS events.",
-        "viewRange": "Mass range",
-        "viewRangeHelpText": "Switch between the full logarithmic mass spectrum and a linear zoom on the Z boson peak.",
-        "streamPlayPause": "Stream events",
-        "streamRate": "Stream rate",
-        "streamRateHelpText": "Adjust how many muon pairs per second stream into the histogram.",
-        "resolution": "Detector resolution",
-        "resolutionHelpText": "Set the assumed detector mass resolution used when fitting the Z peak.",
-        "fit": "Fit the Z peak",
-        "fitHelpText": "Fit the peak near 91 GeV to measure the Z boson mass, width, and lifetime.",
-        "add": "Add this pair to the histogram",
-        "next": "Show the next event",
-        "clear": "Clear the histogram",
-        "labels": "Label resonances"
-      },
-      "responses": {
-        "pairAdded": "Muon pair added to the histogram.",
-        "fitComplete": "Z boson peak fit updated with mass, width, and lifetime.",
-        "fitTooFew": "Too few events near 91 GeV to fit the Z peak."
-      }
-    },
-    "energyFrontier": {
-      "screenSummary": {
-        "playArea": "A log–log graph of the collision energy √s against beam energy, for a fixed target and for a collider, with production thresholds and historic machines marked.",
-        "controlArea": "Choose proton or electron beams and set the beam energy. Readouts compare the two configurations and list what each can make.",
-        "interactionHint": "Slide the beam energy up and compare how fast the two curves rise."
-      },
-      "currentDetailsPattern": "Beam energy {{energy}} GeV: fixed target gives {{fixed}} GeV, a collider gives {{collider}} GeV.",
-      "controls": {
-        "beam": "Beam particle",
-        "beamHelpText": "Choose whether to collide protons or electrons.",
-        "energy": "Beam energy, logarithmic",
-        "energyHelpText": "Adjust the beam energy logarithmically to compare fixed-target and collider collision energies."
-      },
-      "responses": {
-        "beamChanged": "Beam particle updated; collision curves and particle thresholds refreshed."
-      }
-    }
-  },
-  "preferences": {
-    "title": "Simulation",
-    "showDetectorLabels": "Label the detector layers"
-  },
   "bumpHunt": {
     "fillModeTitle": "Fill the histogram",
     "modePair": "One pair at a time",
@@ -192,5 +110,87 @@
     "wPair": "W⁺W⁻",
     "higgs": "Higgs",
     "topPair": "top pair"
+  },
+  "a11y": {
+    "eventDisplay": {
+      "screenSummary": {
+        "playArea": "The play area shows a particle detector seen along the beam: the tracker at the centre, then the electromagnetic and hadronic calorimeters, the solenoid, and the muon chambers. A collision event shows curved tracks, calorimeter deposits, muon hits and a missing-momentum arrow.",
+        "controlArea": "Choose Explore or the What was this? game, pick a collision type, make new events, change the magnetic field, and measure a selected track's curvature.",
+        "interactionHint": "Select a track to read its radius and momentum, then switch the field down and watch the tracks curl."
+      },
+      "currentDetailsPattern": "Event with {{tracks}} tracks and {{deposits}} calorimeter deposits; missing transverse momentum {{missing}} GeV.",
+      "controls": {
+        "mode": "Mode",
+        "modeHelpText": "Switch between Explore mode and the What was this? identification game.",
+        "process": "Collision type",
+        "processHelpText": "Choose which particle decay process to simulate.",
+        "newEvent": "Generate a new event",
+        "bField": "Magnetic field",
+        "bFieldHelpText": "Adjust the magnetic field strength to change how tightly charged particle tracks curve.",
+        "nextTrack": "Select the next track",
+        "nextTrackHelpText": "Cycle through charged particle tracks to measure their curvature and transverse momentum.",
+        "bank": "Add this decay to the lifetime estimate",
+        "bankHelpText": "Record this K-short proper time in the running lifetime average.",
+        "guessPattern": "Guess {{process}}",
+        "nextRound": "Next event"
+      },
+      "responses": {
+        "newEvent": "New collision event generated.",
+        "trackSelected": "Selected a track for curvature measurement.",
+        "guessRight": "Correct! The collision process has been identified.",
+        "guessWrong": "Not quite. Check the revealed particle signature for this event."
+      }
+    },
+    "bumpHunt": {
+      "screenSummary": {
+        "playArea": "The play area shows a histogram of the invariant mass of muon pairs recorded by the CMS detector in 2011. Peaks mark particles that decayed into two muons.",
+        "controlArea": "Controls choose how the histogram is filled, one pair at a time, as a stream, or all at once, and switch between the full spectrum and the Z region. A fit panel measures the Z boson's mass, width and lifetime.",
+        "interactionHint": "Add a few pairs by hand, then stream events and watch the peaks appear."
+      },
+      "currentDetailsPattern": "The histogram holds {{count}} events.",
+      "controls": {
+        "fillMode": "Fill mode",
+        "fillModeHelpText": "Choose whether to add one muon pair at a time, stream events continuously, or load all 100 000 CMS events.",
+        "viewRange": "Mass range",
+        "viewRangeHelpText": "Switch between the full logarithmic mass spectrum and a linear zoom on the Z boson peak.",
+        "streamPlayPause": "Stream events",
+        "streamRate": "Stream rate",
+        "streamRateHelpText": "Adjust how many muon pairs per second stream into the histogram.",
+        "resolution": "Detector resolution",
+        "resolutionHelpText": "Set the assumed detector mass resolution used when fitting the Z peak.",
+        "fit": "Fit the Z peak",
+        "fitHelpText": "Fit the peak near 91 GeV to measure the Z boson mass, width, and lifetime.",
+        "add": "Add this pair to the histogram",
+        "next": "Show the next event",
+        "clear": "Clear the histogram",
+        "labels": "Label resonances"
+      },
+      "responses": {
+        "pairAdded": "Muon pair added to the histogram.",
+        "fitComplete": "Z boson peak fit updated with mass, width, and lifetime.",
+        "fitTooFew": "Too few events near 91 GeV to fit the Z peak."
+      }
+    },
+    "energyFrontier": {
+      "screenSummary": {
+        "playArea": "A log–log graph of the collision energy √s against beam energy, for a fixed target and for a collider, with production thresholds and historic machines marked.",
+        "controlArea": "Choose proton or electron beams and set the beam energy. Readouts compare the two configurations and list what each can make.",
+        "interactionHint": "Slide the beam energy up and compare how fast the two curves rise."
+      },
+      "currentDetailsPattern": "Beam energy {{energy}} GeV: fixed target gives {{fixed}} GeV, a collider gives {{collider}} GeV.",
+      "controls": {
+        "beam": "Beam particle",
+        "beamHelpText": "Choose whether to collide protons or electrons.",
+        "energy": "Beam energy, logarithmic",
+        "energyHelpText": "Adjust the beam energy logarithmically to compare fixed-target and collider collision energies."
+      },
+      "responses": {
+        "beamChanged": "Beam particle updated; collision curves and particle thresholds refreshed."
+      }
+    }
+  },
+  "preferences": {
+    "title": "Simulation",
+    "showDetectorLabels": "Label the detector layers"
   }
 }

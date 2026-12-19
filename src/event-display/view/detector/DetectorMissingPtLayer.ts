@@ -5,6 +5,7 @@
  */
 
 import { toFixed, Vector2 } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Text } from "scenerystack/scenery";
 import { ArrowNode } from "scenerystack/scenery-phet";
 import ColliderLabColors from "../../../ColliderLabColors.js";
@@ -38,13 +39,16 @@ export class DetectorMissingPtLayer extends Node {
         opacity: DETECTOR_VIEW.ARROW_OPACITY,
         pickable: false,
       });
-      const label = new Text(strings.missingPtPatternStringProperty.value.replace("{{value}}", toFixed(missingPt, 0)), {
-        font: FONTS.MISSING_PT,
-        fill: ColliderLabColors.missingPtColorProperty,
-        center: tip
-          .timesScalar(DETECTOR_VIEW.MISSING_PT_LABEL_TIP_FACTOR)
-          .plusXY(0, DETECTOR_VIEW.MISSING_PT_LABEL_Y_OFFSET),
-      });
+      const label = new Text(
+        StringUtils.fillIn(strings.missingPtPatternStringProperty.value, { value: toFixed(missingPt, 0) }),
+        {
+          font: FONTS.MISSING_PT,
+          fill: ColliderLabColors.missingPtColorProperty,
+          center: tip
+            .timesScalar(DETECTOR_VIEW.MISSING_PT_LABEL_TIP_FACTOR)
+            .plusXY(0, DETECTOR_VIEW.MISSING_PT_LABEL_Y_OFFSET),
+        },
+      );
       this.children = [arrow, label];
     } else {
       this.children = [];
