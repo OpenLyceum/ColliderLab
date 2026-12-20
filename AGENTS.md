@@ -92,8 +92,7 @@ strings live under the `a11y` key in each locale JSON, exposed via `StringManage
 
 ## Compliance carve-outs
 
-None. `biome.json` adds one `files.includes` exclusion (`src/bump-hunt/model/data/dimuons.json`,
-1.6 MB of base64), which the template manifest allows.
+- `biome.json`: excludes `src/bump-hunt/model/data/dimuons.json` (1.6 MB of base64 event data) from Biome.
 
 ## Testing
 
