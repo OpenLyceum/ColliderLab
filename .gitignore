@@ -43,3 +43,6 @@ audit.json
 
 # Raw CERN Open Data downloads (scripts/cms/fetch_dimuons.py)
 cache/
+
+# Template-owned entries
+.vitest/
