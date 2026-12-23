@@ -4,7 +4,7 @@
  * Detector on the left; controls, measurements and the game on the right.
  */
 
-import { BooleanProperty } from "scenerystack/axon";
+import { BooleanProperty, PatternStringProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, ResetAllButton } from "scenerystack/scenery-phet";
@@ -29,9 +29,10 @@ import { B_FIELD_RANGE, type EventDisplayModel } from "../model/EventDisplayMode
 import { PROCESSES } from "../model/EventGenerator.js";
 import { DetectorNode } from "./DetectorNode.js";
 import { EventDisplayScreenSummaryContent } from "./EventDisplayScreenSummaryContent.js";
+import { createEventDetailsProperty } from "./eventDetails.js";
 import { GamePanel } from "./GamePanel.js";
 import { MeasurementPanel } from "./MeasurementPanel.js";
-import { processLabel } from "./processLabel.js";
+import { processLabelProperty } from "./processLabel.js";
 
 const { DETECTOR_PIXELS, RIGHT_WIDTH } = EVENT_DISPLAY_LAYOUT;
 
@@ -120,8 +121,11 @@ export class EventDisplayScreenView extends ScreenView {
       PROCESSES.map((process) => ({
         value: process,
         createNode: () =>
-          new RichText(processLabel(process), { font: FONTS.PROCESS, fill: ColliderLabColors.textColorProperty }),
-        options: { accessibleName: processLabel(process) },
+          new RichText(processLabelProperty(process), {
+            font: FONTS.PROCESS,
+            fill: ColliderLabColors.textColorProperty,
+          }),
+        options: { accessibleName: processLabelProperty(process) },
       })),
       {
         ...radio,
@@ -131,13 +135,18 @@ export class EventDisplayScreenView extends ScreenView {
         accessibleHelpText: a11y.controls.processHelpTextStringProperty,
       },
     );
-    const newEventUtterance = new Utterance({ alert: a11y.responses.newEventStringProperty });
+    const newEventUtterance = new Utterance({
+      alert: new PatternStringProperty(a11y.responses.newEventPatternStringProperty, {
+        details: createEventDetailsProperty(model),
+      }),
+    });
+    const announceNewEvent = () => this.addAccessibleContextResponse(newEventUtterance);
     const newEventButton = new RectangularPushButton({
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
       content: new Text(strings.newEventStringProperty, { font: FONTS.PANEL, fill: LIGHT_SURFACE_TEXT_FILL }),
       listener: () => {
         model.newEvent();
-        this.addAccessibleContextResponse(newEventUtterance);
+        announceNewEvent();
       },
       accessibleName: a11y.controls.newEventStringProperty,
     });
@@ -190,7 +199,7 @@ export class EventDisplayScreenView extends ScreenView {
     );
 
     const measurementPanel = new MeasurementPanel(model, RIGHT_WIDTH);
-    const gamePanel = new GamePanel(model, RIGHT_WIDTH);
+    const gamePanel = new GamePanel(model, RIGHT_WIDTH, announceNewEvent);
     model.modeProperty.link((mode) => {
       gamePanel.visible = mode === "game";
     });
@@ -216,17 +225,17 @@ export class EventDisplayScreenView extends ScreenView {
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
     });
 
-    const trackSelectedUtterance = new Utterance({ alert: a11y.responses.trackSelectedStringProperty });
+    const trackSelectedUtterance = new Utterance();
     model.selectedTrackProperty.lazyLink((selected) => {
       if (selected !== null) {
+        trackSelectedUtterance.alert = measurementPanel.trackDetailsStringProperty.value;
         this.addAccessibleContextResponse(trackSelectedUtterance);
       }
     });
     const gameFeedbackUtterance = new Utterance();
     model.gameStateProperty.lazyLink((state) => {
-      if (state === "right" || state === "wrong") {
-        gameFeedbackUtterance.alert =
-          state === "right" ? a11y.responses.guessRightStringProperty : a11y.responses.guessWrongStringProperty;
+      if (state !== "guessing") {
+        gameFeedbackUtterance.alert = gamePanel.outcomeStringProperty.value;
         this.addAccessibleContextResponse(gameFeedbackUtterance);
       }
     });
@@ -242,8 +251,10 @@ export class EventDisplayScreenView extends ScreenView {
           missingCheckbox,
           zoomCheckbox,
           truthCheckbox,
-          ...gamePanel.focusables,
+          ...gamePanel.accessibleNodes,
           measurementPanel.nextTrackButton,
+          measurementPanel.trackDetailsNode,
+          measurementPanel.kShortDetailsNode,
           measurementPanel.bankButton,
           resetAllButton,
         ],

@@ -15,6 +15,7 @@ import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Shape } from "scenerystack/kite";
 import { Node } from "scenerystack/scenery";
 import { DETECTOR_VIEW } from "../../ColliderLabConstants.js";
+import { StringManager } from "../../i18n/StringManager.js";
 import type { EventDisplayModel } from "../model/EventDisplayModel.js";
 import { DetectorChromeLayer } from "./detector/DetectorChromeLayer.js";
 import { DetectorDepositsLayer } from "./detector/DetectorDepositsLayer.js";
@@ -69,6 +70,9 @@ export class DetectorNode extends Node {
           zoomProperty,
           model.measurementProperty,
           showDetectorLabelsProperty,
+          model.vertexRevealedProperty,
+          // The missing-pT label is laid out by hand, so a new language needs a redraw.
+          StringManager.getInstance().getEventDisplayStrings().missingPtPatternStringProperty,
         ],
         draw,
       ),

@@ -55,6 +55,11 @@ export class EventDisplayModel implements TModel {
 
   public readonly measurementProperty: TReadOnlyProperty<TrackMeasurement | null>;
   public readonly kShortProperty: TReadOnlyProperty<KShortMeasurement | null>;
+  /**
+   * Whether the displaced decay vertex may be drawn. Only K⁰_S events have one,
+   * so in the game it stays hidden until the student has answered.
+   */
+  public readonly vertexRevealedProperty: TReadOnlyProperty<boolean>;
   /** Proper times the student has banked from K⁰_S events, s. */
   public readonly kShortTimesProperty = new Property<readonly number[]>([]);
   public readonly kShortBankedProperty = new BooleanProperty(false);
@@ -101,6 +106,11 @@ export class EventDisplayModel implements TModel {
     );
     this.kShortProperty = new DerivedProperty([this.eventProperty, this.bFieldProperty], (event, bField) =>
       event.displacedVertex ? measureKShort(event.tracks, bField) : null,
+    );
+
+    this.vertexRevealedProperty = new DerivedProperty(
+      [this.modeProperty, this._gameStateProperty],
+      (mode, state) => mode === "explore" || state !== "guessing",
     );
 
     this.processProperty.lazyLink(() => {

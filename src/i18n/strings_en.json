@@ -29,6 +29,7 @@
     "fullPattern": "CMS 2011, {{count}} dimuon events",
     "loading": "Loading CMS events…",
     "loadFailed": "Could not load the event file.",
+    "retry": "Try again",
     "clear": "Clear",
     "fitTitle": "Fit the Z",
     "resolution": "Detector resolution σ",
@@ -38,6 +39,7 @@
     "fitLifetimePattern": "τ = ħ/Γ = {{value}} × 10⁻²⁵ s",
     "fitPdgPattern": "PDG: m_Z = {{mass}} GeV/c², Γ = {{width}} GeV",
     "fitTooFew": "Too few events near 91 GeV.",
+    "fitUnresolved": "The assumed σ alone accounts for the peak’s width, so Γ cannot be measured.",
     "xAxis": "Dimuon invariant mass (GeV/c²)",
     "yAxis": "Events per bin",
     "credit": "Data: CMS collaboration, CERN Open Data (CC0)",
@@ -64,6 +66,7 @@
     "truePattern": "True pT = {{pt}} GeV/c",
     "formula": "pT [GeV/c] = 0.3 · B [T] · r [m]",
     "kShortTitle": "K⁰<sub>S</sub> decay",
+    "noVertex": "These tracks do not give a decay vertex. Try another event.",
     "flightPattern": "Flight distance L<sub>T</sub> = {{value}} cm",
     "kaonPtPattern": "Kaon pT = {{value}} GeV/c → γβ = {{gb}}",
     "properTimePattern": "Proper time t = L<sub>T</sub> / (γβ c) = {{value}} × 10⁻¹⁰ s",
@@ -118,7 +121,8 @@
         "controlArea": "Choose Explore or the What was this? game, pick a collision type, make new events, change the magnetic field, and measure a selected track's curvature.",
         "interactionHint": "Select a track to read its radius and momentum, then switch the field down and watch the tracks curl."
       },
-      "currentDetailsPattern": "Event with {{tracks}} tracks and {{deposits}} calorimeter deposits; missing transverse momentum {{missing}} GeV.",
+      "currentDetailsPattern": "Tracks: {{tracks}}. ECAL deposits: {{ecal}}. HCAL deposits: {{hcal}}. Particles seen in the muon chambers: {{muons}}. Missing transverse momentum: {{missing}} GeV/c.",
+      "trackDetailsPattern": "Track {{number}} of {{count}}: {{measurement}}.",
       "controls": {
         "mode": "Mode",
         "modeHelpText": "Switch between Explore mode and the What was this? identification game.",
@@ -135,10 +139,7 @@
         "nextRound": "Next event"
       },
       "responses": {
-        "newEvent": "New collision event generated.",
-        "trackSelected": "Selected a track for curvature measurement.",
-        "guessRight": "Correct! The collision process has been identified.",
-        "guessWrong": "Not quite. Check the revealed particle signature for this event."
+        "newEventPattern": "New collision event. {{details}}"
       }
     },
     "bumpHunt": {
@@ -147,7 +148,11 @@
         "controlArea": "Controls choose how the histogram is filled, one pair at a time, as a stream, or all at once, and switch between the full spectrum and the Z region. A fit panel measures the Z boson's mass, width and lifetime.",
         "interactionHint": "Add a few pairs by hand, then stream events and watch the peaks appear."
       },
-      "currentDetailsPattern": "The histogram holds {{count}} events.",
+      "currentDetailsPattern": "The histogram holds {{count}} events. Mass range: {{range}}. {{fit}}",
+      "pairDetailsPattern": "Muon 1, charge {{charge1}}: E = {{e1}}, px = {{px1}}, py = {{py1}}, pz = {{pz1}}. Muon 2, charge {{charge2}}: E = {{e2}}, px = {{px2}}, py = {{py2}}, pz = {{pz2}}. Sum: E = {{e}}, px = {{px}}, py = {{py}}, pz = {{pz}}. Energies in GeV, momenta in GeV/c. m² = {{massSquared}} GeV²/c⁴, m = {{mass}} GeV/c².",
+      "fitDetailsPattern": "Z peak fit: {{results}}.",
+      "noFit": "The Z peak has not been fitted to these events.",
+      "noPair": "No muon pair loaded.",
       "controls": {
         "fillMode": "Fill mode",
         "fillModeHelpText": "Choose whether to add one muon pair at a time, stream events continuously, or load all 100 000 CMS events.",
@@ -159,16 +164,17 @@
         "resolution": "Detector resolution",
         "resolutionHelpText": "Set the assumed detector mass resolution used when fitting the Z peak.",
         "fit": "Fit the Z peak",
-        "fitHelpText": "Fit the peak near 91 GeV to measure the Z boson mass, width, and lifetime.",
+        "fitHelpText": "Fit the peak near 91 GeV to measure the Z boson mass, width, and lifetime. Fitting pauses the stream.",
         "add": "Add this pair to the histogram",
         "next": "Show the next event",
+        "retry": "Try loading the events again",
         "clear": "Clear the histogram",
         "labels": "Label resonances"
       },
       "responses": {
-        "pairAdded": "Muon pair added to the histogram.",
-        "fitComplete": "Z boson peak fit updated with mass, width, and lifetime.",
-        "fitTooFew": "Too few events near 91 GeV to fit the Z peak."
+        "pairAddedPattern": "Muon pair with m = {{mass}} GeV/c² added. Events in the histogram: {{count}}.",
+        "nextPairPattern": "New muon pair: m² = {{massSquared}} GeV²/c⁴, m = {{mass}} GeV/c².",
+        "eventsLoaded": "CMS events loaded."
       }
     },
     "energyFrontier": {
@@ -182,7 +188,8 @@
         "beam": "Beam particle",
         "beamHelpText": "Choose whether to collide protons or electrons.",
         "energy": "Beam energy, logarithmic",
-        "energyHelpText": "Adjust the beam energy logarithmically to compare fixed-target and collider collision energies."
+        "energyHelpText": "Adjust the beam energy logarithmically to compare fixed-target and collider collision energies.",
+        "energyValuePattern": "{{value}} GeV"
       },
       "responses": {
         "beamChanged": "Beam particle updated; collision curves and particle thresholds refreshed."

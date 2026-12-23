@@ -8,7 +8,8 @@ import { PAIR_CALCULATOR_PANEL_SETTINGS } from "../../ColliderLabConstants.js";
  * adds the result to the histogram, then asks for the next event.
  */
 
-import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
+import { DerivedProperty, Multilink, PatternStringProperty } from "scenerystack/axon";
+import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, HBox, type Node, Text, VBox } from "scenerystack/scenery";
 import { RectangularPushButton } from "scenerystack/sun";
 import { Utterance } from "scenerystack/utterance-queue";
@@ -25,6 +26,8 @@ const MONO = "13px monospace";
 export class PairCalculatorPanel extends ColliderLabPanel {
   public readonly addButton: RectangularPushButton;
   public readonly nextButton: RectangularPushButton;
+  /** Carries both four-vectors, their sum and the mass as an accessible paragraph. */
+  public readonly detailsNode: Node;
 
   public constructor(model: BumpHuntModel, width: number) {
     const strings = StringManager.getInstance().getBumpHuntStrings();
@@ -84,8 +87,53 @@ export class PairCalculatorPanel extends ColliderLabPanel {
       }
       grid.rows = rows;
     };
-    model.currentEventProperty.link(rebuild);
-    strings.muon1StringProperty.lazyLink(rebuild);
+    // Every string shown in the grid is a dependency, or some cells would keep the old language.
+    Multilink.multilinkAny(
+      [
+        model.currentEventProperty,
+        strings.muon1StringProperty,
+        strings.muon2StringProperty,
+        strings.sumStringProperty,
+        strings.energyStringProperty,
+        strings.chargeStringProperty,
+      ],
+      rebuild,
+    );
+    grid.accessibleParagraph = new DerivedProperty(
+      [
+        model.currentEventProperty,
+        sumProperty,
+        massSquaredProperty,
+        massProperty,
+        a11y.pairDetailsPatternStringProperty,
+        a11y.noPairStringProperty,
+      ],
+      (event, sum, massSquared, mass, pattern, noPair) => {
+        if (!(event && sum)) {
+          return noPair;
+        }
+        const [m1, m2] = event.muons;
+        const [v1, v2] = [m1.fourVector, m2.fourVector];
+        return StringUtils.fillIn(pattern, {
+          charge1: m1.charge > 0 ? "+1" : "−1",
+          e1: fixed(v1.energy),
+          px1: fixed(v1.px),
+          py1: fixed(v1.py),
+          pz1: fixed(v1.pz),
+          charge2: m2.charge > 0 ? "+1" : "−1",
+          e2: fixed(v2.energy),
+          px2: fixed(v2.px),
+          py2: fixed(v2.py),
+          pz2: fixed(v2.pz),
+          e: fixed(sum.energy),
+          px: fixed(sum.px),
+          py: fixed(sum.py),
+          pz: fixed(sum.pz),
+          massSquared,
+          mass,
+        });
+      },
+    );
 
     const massSquaredText = new Text(
       new PatternStringProperty(strings.massSquaredPatternStringProperty, { value: massSquaredProperty }),
@@ -112,16 +160,26 @@ export class PairCalculatorPanel extends ColliderLabPanel {
         listener,
         accessibleName,
       });
-    const pairAddedUtterance = new Utterance({ alert: a11y.responses.pairAddedStringProperty });
+    const pairUtterance = new Utterance();
     const addButton = button(strings.addToHistogramStringProperty, a11y.controls.addStringProperty, () => {
       model.addCurrentEvent();
-      addButton.addAccessibleContextResponse(pairAddedUtterance);
+      pairUtterance.alert = StringUtils.fillIn(a11y.responses.pairAddedPatternStringProperty.value, {
+        mass: massProperty.value,
+        count: model.filledCountProperty.value,
+      });
+      addButton.addAccessibleContextResponse(pairUtterance);
     });
-    const nextButton = button(strings.nextEventStringProperty, a11y.controls.nextStringProperty, () =>
-      model.nextEvent(),
-    );
-    model.currentEventAddedProperty.link((added) => {
-      addButton.enabled = !added;
+    const nextButton = button(strings.nextEventStringProperty, a11y.controls.nextStringProperty, () => {
+      model.nextEvent();
+      pairUtterance.alert = StringUtils.fillIn(a11y.responses.nextPairPatternStringProperty.value, {
+        massSquared: massSquaredProperty.value,
+        mass: massProperty.value,
+      });
+      nextButton.addAccessibleContextResponse(pairUtterance);
+    });
+    Multilink.multilink([model.currentEventProperty, model.currentEventAddedProperty], (event, added) => {
+      addButton.enabled = event !== null && !added;
+      nextButton.enabled = event !== null;
     });
 
     super(
@@ -142,5 +200,6 @@ export class PairCalculatorPanel extends ColliderLabPanel {
     );
     this.addButton = addButton;
     this.nextButton = nextButton;
+    this.detailsNode = grid;
   }
 }

@@ -70,8 +70,8 @@ export class DetectorOverlaysLayer extends Node {
         );
       }
     }
-    // Displaced vertex marker.
-    if (event.displacedVertex) {
+    // Displaced vertex marker. In the game it would give the K⁰_S away.
+    if (event.displacedVertex && model.vertexRevealedProperty.value) {
       const v = toScreen(scale, event.displacedVertex);
       overlays.push(
         new Line(0, 0, v.x, v.y, {

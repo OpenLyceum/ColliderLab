@@ -103,8 +103,13 @@ export class DimuonDataset {
 
 let loading: Promise<DimuonDataset> | null = null;
 
-/** Loads (once) and decodes the packed events. */
+/** Loads (once) and decodes the packed events. A failed load is forgotten, so the next call tries again. */
 export function loadDimuonDataset(): Promise<DimuonDataset> {
-  loading ??= import("./data/dimuons.json").then((module) => new DimuonDataset(module.default as PackedDimuons));
+  loading ??= import("./data/dimuons.json")
+    .then((module) => new DimuonDataset(module.default as PackedDimuons))
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
   return loading;
 }

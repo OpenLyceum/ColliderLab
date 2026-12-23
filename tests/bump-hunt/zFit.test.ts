@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MassHistogram } from "../../src/bump-hunt/model/MassHistogram.js";
-import { fitZ, HBAR_GEV_S, voigtDensity } from "../../src/bump-hunt/model/zFit.js";
+import { fitZ, HBAR_GEV_S, voigtDensity, type ZFitResult } from "../../src/bump-hunt/model/zFit.js";
 
 /** Expected (noise-free) counts from a known line shape. */
 function syntheticPeak(mass: number, width: number, sigma: number, signal: number, background: number): MassHistogram {
@@ -10,6 +10,11 @@ function syntheticPeak(mass: number, width: number, sigma: number, signal: numbe
     histogram.counts[i] = Math.round(signal * 0.5 * voigtDensity(m, mass, width, sigma) + background * 0.5);
   }
   return histogram;
+}
+
+function fitted(histogram: MassHistogram, resolution: number): ZFitResult | null {
+  const outcome = fitZ(histogram, resolution);
+  return outcome.status === "ok" ? outcome.result : null;
 }
 
 describe("voigtDensity", () => {
@@ -25,7 +30,7 @@ describe("voigtDensity", () => {
 
 describe("fitZ", () => {
   it("recovers a known mass and width", () => {
-    const result = fitZ(syntheticPeak(91.19, 2.5, 1.3, 50000, 20), 1.3);
+    const result = fitted(syntheticPeak(91.19, 2.5, 1.3, 50000, 20), 1.3);
     expect(result).not.toBeNull();
     expect(result?.mass).toBeCloseTo(91.19, 1);
     expect(result?.width).toBeGreaterThan(2.35);
@@ -33,7 +38,7 @@ describe("fitZ", () => {
     expect(result?.lifetime).toBeCloseTo(HBAR_GEV_S / (result?.width ?? 1), 30);
   });
 
-  it("returns null for an empty window", () => {
-    expect(fitZ(new MassHistogram(60, 120, 120, "linear"), 1.3)).toBeNull();
+  it("reports too few events for an empty window", () => {
+    expect(fitZ(new MassHistogram(60, 120, 120, "linear"), 1.3).status).toBe("tooFew");
   });
 });

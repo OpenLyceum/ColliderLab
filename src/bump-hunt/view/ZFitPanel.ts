@@ -8,23 +8,26 @@ import { Z_FIT_PANEL_SETTINGS } from "../../ColliderLabConstants.js";
  * the detector rather than the Z: at σ = 0 the fit attributes everything to Γ.
  */
 
-import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
-import { HBox, Text, VBox } from "scenerystack/scenery";
+import { PatternStringProperty } from "scenerystack/axon";
+import { type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
 import { RectangularPushButton } from "scenerystack/sun";
 import { Utterance } from "scenerystack/utterance-queue";
 import ColliderLabColors from "../../ColliderLabColors.js";
-import { BUMP_HUNT, BUMP_HUNT_LAYOUT, FONTS, Z_FIT } from "../../ColliderLabConstants.js";
+import { BUMP_HUNT, BUMP_HUNT_LAYOUT, FONTS } from "../../ColliderLabConstants.js";
 import { FLAT_PANEL_PUSH_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../common/ColliderLabButtonOptions.js";
 import { COLLIDER_LAB_NUMBER_CONTROL_OPTIONS } from "../../common/ColliderLabControlOptions.js";
 import { ColliderLabPanel } from "../../common/ColliderLabPanel.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { type BumpHuntModel, RESOLUTION_RANGE } from "../model/BumpHuntModel.js";
 import { PDG_Z_MASS_GEV, PDG_Z_WIDTH_GEV } from "../model/zFit.js";
+import { createFitText } from "./fitText.js";
 
 export class ZFitPanel extends ColliderLabPanel {
   public readonly resolutionControl: NumberControl;
   public readonly fitButton: RectangularPushButton;
+  /** Carries the outcome of the fit as an accessible paragraph. */
+  public readonly outcomeNode: Node;
 
   public constructor(model: BumpHuntModel, width: number) {
     const strings = StringManager.getInstance().getBumpHuntStrings();
@@ -54,6 +57,7 @@ export class ZFitPanel extends ColliderLabPanel {
       },
     );
 
+    const fitText = createFitText(model);
     const fitUtterance = new Utterance();
     const fitButton = new RectangularPushButton({
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
@@ -61,36 +65,20 @@ export class ZFitPanel extends ColliderLabPanel {
       listener: () => {
         model.viewRangeProperty.value = "z";
         model.fitZ();
-        fitUtterance.alert =
-          model.fitResultProperty.value !== null
-            ? a11y.responses.fitCompleteStringProperty
-            : a11y.responses.fitTooFewStringProperty;
+        fitUtterance.alert = fitText.descriptionStringProperty.value;
         fitButton.addAccessibleContextResponse(fitUtterance);
       },
       accessibleName: a11y.controls.fitStringProperty,
       accessibleHelpText: a11y.controls.fitHelpTextStringProperty,
     });
 
-    const pick = (f: (r: NonNullable<typeof model.fitResultProperty.value>) => string) =>
-      new DerivedProperty([model.fitResultProperty], (r) => (r ? f(r) : "—"));
-    const massValue = pick((r) => toFixed(r.mass, Z_FIT_PANEL_SETTINGS.MASS_VALUE_DECIMAL_PLACES));
-    const massError = pick((r) => toFixed(r.massError, Z_FIT_PANEL_SETTINGS.MASS_ERROR_DECIMAL_PLACES));
-    const widthValue = pick((r) => toFixed(r.width, Z_FIT_PANEL_SETTINGS.WIDTH_VALUE_DECIMAL_PLACES));
-    const widthError = pick((r) => toFixed(r.widthError, Z_FIT_PANEL_SETTINGS.WIDTH_ERROR_DECIMAL_PLACES));
-    const lifetimeValue = pick((r) => toFixed(r.lifetime / Z_FIT.DISPLAY_LIFETIME_SCALE, 1));
-
-    const massText = new Text(
-      new PatternStringProperty(strings.fitMassPatternStringProperty, { value: massValue, error: massError }),
-      textOptions,
-    );
-    const widthText = new Text(
-      new PatternStringProperty(strings.fitWidthPatternStringProperty, { value: widthValue, error: widthError }),
-      textOptions,
-    );
-    const lifetimeText = new Text(
-      new PatternStringProperty(strings.fitLifetimePatternStringProperty, { value: lifetimeValue }),
-      { ...textOptions, font: FONTS.PANEL_BOLD, fill: ColliderLabColors.fitCurveColorProperty },
-    );
+    const massText = new Text(fitText.massStringProperty, textOptions);
+    const widthText = new Text(fitText.widthStringProperty, textOptions);
+    const lifetimeText = new Text(fitText.lifetimeStringProperty, {
+      ...textOptions,
+      font: FONTS.PANEL_BOLD,
+      fill: ColliderLabColors.fitCurveColorProperty,
+    });
     const pdgText = new Text(
       new PatternStringProperty(strings.fitPdgPatternStringProperty, {
         mass: toFixed(PDG_Z_MASS_GEV, Z_FIT_PANEL_SETTINGS.PDG_TEXT_DECIMAL_PLACES),
@@ -98,10 +86,10 @@ export class ZFitPanel extends ColliderLabPanel {
       }),
       { ...textOptions, font: FONTS.CREDIT, opacity: BUMP_HUNT_LAYOUT.PDG_OPACITY },
     );
-    const tooFewText = new Text(strings.fitTooFewStringProperty, {
-      ...textOptions,
-      font: FONTS.TICK,
-      maxWidth: width - Z_FIT_PANEL_SETTINGS.TOO_FEW_TEXT_MAX_WIDTH_OFFSET,
+    const problemText = new RichText(fitText.problemStringProperty, {
+      font: FONTS.PANEL,
+      fill: ColliderLabColors.textColorProperty,
+      lineWrap: width - BUMP_HUNT_LAYOUT.FIT_LABEL_INSET - BUMP_HUNT_LAYOUT.FIT_CONTENT_INSET,
     });
 
     const results = new VBox({
@@ -109,33 +97,22 @@ export class ZFitPanel extends ColliderLabPanel {
       align: "left",
       children: [massText, widthText, lifetimeText, pdgText],
     });
-    let attempted = false;
-    fitButton.addListener(() => {
-      attempted = true;
+    model.fitStateProperty.link(({ status }) => {
+      results.visible = status === "ok";
+      problemText.visible = status === "tooFew" || status === "unresolved";
     });
-    model.fitResultProperty.link((result) => {
-      results.visible = result !== null;
-      tooFewText.visible = attempted && result === null;
-    });
-    model.fillModeProperty.lazyLink(() => {
-      attempted = false;
-      tooFewText.visible = false;
-    });
+    title.accessibleParagraph = fitText.descriptionStringProperty;
 
     super(
       new VBox({
         spacing: Z_FIT_PANEL_SETTINGS.PANEL_SPACING,
         align: "left",
-        children: [
-          title,
-          resolutionControl,
-          new HBox({ spacing: BUMP_HUNT_LAYOUT.STREAM_TITLE_SPACING, children: [fitButton, tooFewText] }),
-          results,
-        ],
+        children: [title, resolutionControl, fitButton, problemText, results],
       }),
       { minWidth: width, maxWidth: width },
     );
     this.resolutionControl = resolutionControl;
     this.fitButton = fitButton;
+    this.outcomeNode = title;
   }
 }

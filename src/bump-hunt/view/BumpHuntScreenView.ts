@@ -6,13 +6,14 @@
  * (pair calculator or stream controls), then the Z fit panel.
  */
 
-import { DerivedProperty, NumberProperty, PatternStringProperty } from "scenerystack/axon";
+import { DerivedProperty, Multilink, NumberProperty, PatternStringProperty } from "scenerystack/axon";
 import { Range, roundSymmetric } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, Node, Text, VBox } from "scenerystack/scenery";
 import { PlayPauseButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { AquaRadioButtonGroup, Checkbox, HSlider, RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import ColliderLabColors from "../../ColliderLabColors.js";
 import { BUMP_HUNT, BUMP_HUNT_LAYOUT, CONTROLS, FONTS, SCREEN_VIEW_MARGIN } from "../../ColliderLabConstants.js";
 import {
@@ -58,37 +59,47 @@ export class BumpHuntScreenView extends ScreenView {
     chart.y = this.layoutBounds.minY + CHART_TOP;
     this.addChild(chart);
 
-    const statusProperty = new DerivedProperty(
-      [model.fillModeProperty, model.loadStateProperty, model.filledCountProperty],
-      (mode, load) => (mode === "full" ? "full" : load === "ready" ? "filled" : load),
-    );
-    const filledText = new PatternStringProperty(strings.filledPatternStringProperty, {
+    const filledStringProperty = new PatternStringProperty(strings.filledPatternStringProperty, {
       count: model.filledCountProperty,
     });
-    const fullText = new PatternStringProperty(strings.fullPatternStringProperty, {
+    const fullStringProperty = new PatternStringProperty(strings.fullPatternStringProperty, {
       count: SPECTRUM_EVENTS.toLocaleString(),
     });
-    const status = new Text("", {
+    const statusStringProperty = new DerivedProperty(
+      [
+        model.fillModeProperty,
+        model.loadStateProperty,
+        filledStringProperty,
+        fullStringProperty,
+        strings.loadFailedStringProperty,
+        strings.loadingStringProperty,
+      ],
+      (mode, load, filled, full, failed, loading) =>
+        mode === "full" ? full : load === "ready" ? filled : load === "failed" ? failed : loading,
+    );
+    const statusText = new Text(statusStringProperty, {
       font: FONTS.PANEL,
       fill: ColliderLabColors.textColorProperty,
-      maxWidth: CHART_WIDTH / 2,
+      maxWidth: CHART_WIDTH / 2 - BUMP_HUNT_LAYOUT.STATUS_WIDTH_INSET,
     });
-    const updateStatus = (): void => {
-      const s = statusProperty.value;
-      status.string =
-        s === "full"
-          ? fullText.value
-          : s === "filled"
-            ? filledText.value
-            : s === "failed"
-              ? strings.loadFailedStringProperty.value
-              : strings.loadingStringProperty.value;
+    const retryButton = new RectangularPushButton({
+      ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
+      content: new Text(strings.retryStringProperty, { font: FONTS.PANEL, fill: LIGHT_SURFACE_TEXT_FILL }),
+      listener: () => {
+        // ensureLoaded() reports the outcome through loadStateProperty.
+        model.ensureLoaded().catch(() => undefined);
+      },
+      accessibleName: a11y.controls.retryStringProperty,
+    });
+    const status = new VBox({
+      spacing: BUMP_HUNT_LAYOUT.STATUS_SPACING,
+      align: "left",
+      children: [retryButton, statusText],
+    });
+    status.boundsProperty.link(() => {
       status.left = chart.x;
       status.bottom = this.layoutBounds.maxY - BUMP_HUNT_LAYOUT.STATUS_BOTTOM_INSET;
-    };
-    statusProperty.link(updateStatus);
-    filledText.lazyLink(updateStatus);
-    fullText.lazyLink(updateStatus);
+    });
     this.addChild(status);
 
     const credit = new Text(strings.creditStringProperty, {
@@ -213,19 +224,44 @@ export class BumpHuntScreenView extends ScreenView {
         syncing = false;
       }
     });
-    const rateText = new Text(
-      new PatternStringProperty(strings.eventsPerSecondPatternStringProperty, {
-        value: new DerivedProperty([model.streamRateProperty], (r) => roundSymmetric(r).toLocaleString()),
-      }),
-      { font: FONTS.PANEL, fill: ColliderLabColors.textColorProperty },
-    );
+    const rateStringProperty = new PatternStringProperty(strings.eventsPerSecondPatternStringProperty, {
+      value: new DerivedProperty([model.streamRateProperty], (r) => roundSymmetric(r).toLocaleString()),
+    });
+    const rateText = new Text(rateStringProperty, { font: FONTS.PANEL, fill: ColliderLabColors.textColorProperty });
+    // Retry stays in place, disabled, while its own attempt runs, so keyboard focus is not dropped.
+    let retrying = false;
+    const loadUtterance = new Utterance();
+    Multilink.multilink([model.loadStateProperty, model.fillModeProperty], (load, mode) => {
+      if (load === "failed") {
+        retrying = true;
+      }
+      const hadFocus = retryButton.focused;
+      retryButton.enabled = load === "failed";
+      retryButton.visible = mode !== "full" && retrying && load !== "ready";
+      if (load === "ready" && retrying) {
+        retrying = false;
+        if (hadFocus) {
+          (mode === "pair" ? pairPanel.nextButton : playPause).focus();
+        }
+        loadUtterance.alert = a11y.responses.eventsLoadedStringProperty;
+        this.addAccessibleContextResponse(loadUtterance);
+      }
+    });
+    model.loadStateProperty.link((load) => {
+      if (load === "failed") {
+        loadUtterance.alert = strings.loadFailedStringProperty;
+        this.addAccessibleContextResponse(loadUtterance);
+      }
+    });
     const rateStep = BUMP_HUNT.LOG_RATE_KEYBOARD_STEP;
     const rateSlider = new HSlider(rateExponentProperty, rateExponentRange, {
       ...COLLIDER_LAB_SLIDER_OPTIONS,
       constrainValue: (exponent: number) => roundSymmetric(exponent / rateStep) * rateStep,
       keyboardStep: rateStep,
-      shiftKeyboardStep: rateStep,
+      shiftKeyboardStep: BUMP_HUNT.LOG_RATE_SHIFT_STEP,
       pageKeyboardStep: BUMP_HUNT.LOG_RATE_PAGE_STEP,
+      pdomCreateAriaValueText: () => rateStringProperty.value,
+      pdomDependencies: [rateStringProperty],
       accessibleName: a11y.controls.streamRateStringProperty,
       accessibleHelpText: a11y.controls.streamRateHelpTextStringProperty,
     });
@@ -284,12 +320,15 @@ export class BumpHuntScreenView extends ScreenView {
           rangeGroup,
           labelsCheckbox,
           clearButton,
+          retryButton,
+          pairPanel.detailsNode,
           pairPanel.addButton,
           pairPanel.nextButton,
           playPause,
           rateSlider,
           fitPanel.resolutionControl,
           fitPanel.fitButton,
+          fitPanel.outcomeNode,
           resetAllButton,
         ],
       }),

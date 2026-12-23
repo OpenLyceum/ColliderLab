@@ -7,14 +7,15 @@ import { SQRT_S_CHART_NODE_SETTINGS } from "../../ColliderLabConstants.js";
  * historic machines as labelled dots, and the current beam energy marked.
  */
 
-import { Multilink } from "scenerystack/axon";
+import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { Circle, Line, Node, Path, Rectangle, RichText, Text } from "scenerystack/scenery";
+import { Circle, type Color, Line, Node, Path, Rectangle, RichText, Text } from "scenerystack/scenery";
 import ColliderLabColors from "../../ColliderLabColors.js";
 import { ENERGY_FRONTIER, ENERGY_FRONTIER_LAYOUT, FONTS } from "../../ColliderLabConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import {
+  type Beam,
   ELECTRON_MASS,
   type EnergyFrontierModel,
   LOG_ENERGY_RANGE,
@@ -23,10 +24,42 @@ import {
   PROTON_MASS,
   sqrtSCollider,
   sqrtSFixedTarget,
-  THRESHOLDS,
+  type Threshold,
+  thresholdsFor,
 } from "../model/EnergyFrontierModel.js";
 
 const LOG_Y = { min: ENERGY_FRONTIER.LOG_Y_MIN, max: ENERGY_FRONTIER.LOG_Y_MAX } as const;
+
+type ThresholdLine = {
+  readonly threshold: Threshold;
+  readonly right: number;
+  readonly color: TReadOnlyProperty<Color>;
+};
+
+/**
+ * One line per threshold when the reactions are the same for a fixed target and
+ * a collider. Otherwise two, each in the colour of the curve it applies to, with
+ * the fixed-target ones shorter so the labels fall in separate columns.
+ */
+function thresholdLines(beam: Beam, width: number): ThresholdLine[] {
+  const fixed = thresholdsFor(beam, "fixed");
+  const collider = thresholdsFor(beam, "collider");
+  if (fixed === collider) {
+    return collider.map((threshold) => ({
+      threshold,
+      right: width,
+      color: ColliderLabColors.resonanceLabelColorProperty,
+    }));
+  }
+  return [
+    ...fixed.map((threshold) => ({
+      threshold,
+      right: width * ENERGY_FRONTIER_LAYOUT.FIXED_THRESHOLD_WIDTH_FRACTION,
+      color: ColliderLabColors.histogramFillColorProperty,
+    })),
+    ...collider.map((threshold) => ({ threshold, right: width, color: ColliderLabColors.fitCurveColorProperty })),
+  ];
+}
 
 export class SqrtSChartNode extends Node {
   private readonly multilinks: { dispose(): void }[] = [];
@@ -57,8 +90,18 @@ export class SqrtSChartNode extends Node {
     const y = (sqrtS: number) => height * (1 - (Math.log10(sqrtS) - LOG_Y.min) / (LOG_Y.max - LOG_Y.min));
     const inside = (sqrtS: number) => Math.log10(sqrtS) >= LOG_Y.min && Math.log10(sqrtS) <= LOG_Y.max;
 
+    const labelProperties = [
+      ...thresholdsFor("proton", "collider").map(({ id }) => strings[`${id}StringProperty`]),
+      strings.fixedCurveStringProperty,
+      strings.colliderCurveStringProperty,
+    ];
+
     this.multilinks.push(
-      Multilink.multilink([model.beamProperty, model.logEnergyProperty], (beam, logEnergy) => {
+      // The labels are laid out by hand, so a new language needs a redraw too. They take string values:
+      // a node bound to a Property that triggers the redraw would be disposed while that Property is notifying it.
+      Multilink.multilinkAny([model.beamProperty, model.logEnergyProperty, ...labelProperties], () => {
+        const beam = model.beamProperty.value;
+        const logEnergy = model.logEnergyProperty.value;
         const mass = beam === "proton" ? PROTON_MASS : ELECTRON_MASS;
         const children: Node[] = [];
         // Grid and decade ticks.
@@ -85,17 +128,17 @@ export class SqrtSChartNode extends Node {
           );
         }
         // Threshold lines.
-        for (const threshold of THRESHOLDS) {
+        for (const { threshold, right, color } of thresholdLines(beam, width)) {
           children.push(
-            new Line(0, y(threshold.sqrtS), width, y(threshold.sqrtS), {
-              stroke: ColliderLabColors.resonanceLabelColorProperty,
+            new Line(0, y(threshold.sqrtS), right, y(threshold.sqrtS), {
+              stroke: color,
               lineDash: [...ENERGY_FRONTIER_LAYOUT.THRESHOLD_DASH],
               opacity: ENERGY_FRONTIER_LAYOUT.THRESHOLD_OPACITY,
             }),
-            new Text(strings[`${threshold.id}StringProperty`]?.value ?? threshold.id, {
+            new Text(strings[`${threshold.id}StringProperty`].value, {
               font: FONTS.CREDIT,
-              fill: ColliderLabColors.resonanceLabelColorProperty,
-              right: width - ENERGY_FRONTIER_LAYOUT.TICK_OFFSET,
+              fill: color,
+              right: right - ENERGY_FRONTIER_LAYOUT.TICK_OFFSET,
               bottom: y(threshold.sqrtS) - 1,
             }),
           );
@@ -135,7 +178,7 @@ export class SqrtSChartNode extends Node {
             stroke: ColliderLabColors.fitCurveColorProperty,
             lineWidth: ENERGY_FRONTIER_LAYOUT.CURVE_LINE_WIDTH,
           }),
-          new Text(strings.fixedCurveStringProperty, {
+          new Text(strings.fixedCurveStringProperty.value, {
             font: FONTS.PANEL_BOLD,
             fill: ColliderLabColors.histogramFillColorProperty,
             left: x(ENERGY_FRONTIER_LAYOUT.COLLIDER_LABEL_AT_ENERGY) + ENERGY_FRONTIER_LAYOUT.CURVE_LABEL_OFFSET,
@@ -143,7 +186,7 @@ export class SqrtSChartNode extends Node {
               y(sqrtSFixedTarget(mass, ENERGY_FRONTIER_LAYOUT.COLLIDER_LABEL_AT_ENERGY, PROTON_MASS)) +
               ENERGY_FRONTIER_LAYOUT.CURVE_LABEL_OFFSET,
           }),
-          new Text(strings.colliderCurveStringProperty, {
+          new Text(strings.colliderCurveStringProperty.value, {
             font: FONTS.PANEL_BOLD,
             fill: ColliderLabColors.fitCurveColorProperty,
             right: x(ENERGY_FRONTIER_LAYOUT.FIXED_LABEL_AT_ENERGY) - ENERGY_FRONTIER_LAYOUT.CURVE_LABEL_OFFSET,

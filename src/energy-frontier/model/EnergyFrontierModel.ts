@@ -42,30 +42,62 @@ export function equivalentFixedTargetEnergy(sqrtS: number, beamMass: number, tar
   return (sqrtS * sqrtS - beamMass * beamMass - targetMass * targetMass) / (2 * targetMass);
 }
 
+export type Configuration = "fixed" | "collider";
+
+/** What a student might want to make, and the least that must come out with it. */
+const PRODUCTS = [
+  { id: "antiproton", products: "p p̄", mass: 2 * MASS.PROTON },
+  { id: "jpsi", products: "J/ψ", mass: MASS.JPSI },
+  { id: "upsilon", products: "Υ", mass: MASS.UPSILON_1S },
+  { id: "z", products: "Z", mass: MASS.Z },
+  { id: "wPair", products: "W⁺W⁻", mass: 2 * MASS.W },
+  { id: "higgs", products: "H", mass: MASS.HIGGS },
+  { id: "topPair", products: "t t̄", mass: 2 * MASS.TOP },
+] as const;
+
 export type Threshold = {
-  readonly id: "antiproton" | "jpsi" | "upsilon" | "z" | "wPair" | "higgs" | "topPair";
+  readonly id: (typeof PRODUCTS)[number]["id"];
   /** Minimum final state, written out. */
   readonly reaction: string;
   /** √s needed, GeV: the summed rest masses of that final state. */
   readonly sqrtS: number;
 };
 
-export const THRESHOLDS: readonly Threshold[] = [
-  { id: "antiproton", reaction: "p p → p p p p̄", sqrtS: 4 * PROTON_MASS },
-  { id: "jpsi", reaction: "p p → p p J/ψ", sqrtS: 2 * PROTON_MASS + MASS.JPSI },
-  { id: "upsilon", reaction: "p p → p p Υ", sqrtS: 2 * PROTON_MASS + MASS.UPSILON_1S },
-  { id: "z", reaction: "e⁺e⁻ → Z", sqrtS: MASS.Z },
-  { id: "wPair", reaction: "e⁺e⁻ → W⁺W⁻", sqrtS: 2 * MASS.W },
-  { id: "higgs", reaction: "e⁺e⁻ → Z H", sqrtS: MASS.Z + MASS.HIGGS },
-  { id: "topPair", reaction: "→ t t̄", sqrtS: 2 * MASS.TOP },
-];
+/** Reactions in which both beam particles survive, because baryon and lepton number are conserved. */
+function withSpectators(initial: string, spectatorMass: number): readonly Threshold[] {
+  return PRODUCTS.map(({ id, products, mass }) => ({
+    id,
+    reaction: `${initial} → ${initial} ${products}`,
+    sqrtS: spectatorMass + mass,
+  }));
+}
+
+const PROTON_PROTON = withSpectators("p p", 2 * PROTON_MASS);
+const ELECTRON_PROTON = withSpectators("e p", ELECTRON_MASS + PROTON_MASS);
+/**
+ * An e⁺e⁻ pair annihilates, so all of √s goes into the product. The Higgs is the
+ * exception: it couples too weakly to electrons, and is made together with a Z.
+ */
+const ELECTRON_POSITRON: readonly Threshold[] = PRODUCTS.map(({ id, products, mass }) =>
+  id === "higgs"
+    ? { id, reaction: "e⁺e⁻ → Z H", sqrtS: MASS.Z + mass }
+    : { id, reaction: `e⁺e⁻ → ${products}`, sqrtS: mass },
+);
+
+/** Production thresholds, in the same order for every beam and configuration. */
+export function thresholdsFor(beam: Beam, configuration: Configuration): readonly Threshold[] {
+  if (beam === "proton") {
+    return PROTON_PROTON;
+  }
+  return configuration === "collider" ? ELECTRON_POSITRON : ELECTRON_PROTON;
+}
 
 export type Machine = {
   readonly id: string;
   readonly name: string;
   readonly year: number;
   readonly beam: Beam;
-  readonly configuration: "fixed" | "collider";
+  readonly configuration: Configuration;
   /** Energy of each beam, GeV. */
   readonly beamEnergy: number;
 };

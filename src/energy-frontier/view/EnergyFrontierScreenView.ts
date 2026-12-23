@@ -7,7 +7,7 @@ import { ENERGY_FRONTIER_SCREEN_VIEW_SETTINGS } from "../../ColliderLabConstants
  * "what can each make" list on the right.
  */
 
-import { Multilink } from "scenerystack/axon";
+import { DerivedProperty, Multilink, PatternStringProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, Node, RichText, Text, VBox } from "scenerystack/scenery";
@@ -27,7 +27,7 @@ import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/ColliderLabButtonOpt
 import { COLLIDER_LAB_SLIDER_OPTIONS } from "../../common/ColliderLabControlOptions.js";
 import { ColliderLabPanel } from "../../common/ColliderLabPanel.js";
 import { StringManager } from "../../i18n/StringManager.js";
-import { type EnergyFrontierModel, LOG_ENERGY_RANGE, THRESHOLDS } from "../model/EnergyFrontierModel.js";
+import { type EnergyFrontierModel, LOG_ENERGY_RANGE, thresholdsFor } from "../model/EnergyFrontierModel.js";
 import { EnergyFrontierScreenSummaryContent } from "./EnergyFrontierScreenSummaryContent.js";
 import { SqrtSChartNode } from "./SqrtSChartNode.js";
 
@@ -104,12 +104,22 @@ export class EnergyFrontierScreenView extends ScreenView {
     model.beamProperty.lazyLink(() => {
       this.addAccessibleContextResponse(beamChangedUtterance);
     });
+    const spokenEnergyProperty = new PatternStringProperty(a11y.controls.energyValuePatternStringProperty, {
+      value: new DerivedProperty([model.beamEnergyProperty], (energy) =>
+        energy.toLocaleString(undefined, {
+          maximumSignificantDigits: ENERGY_FRONTIER.SPOKEN_ENERGY_SIGNIFICANT_FIGURES,
+        }),
+      ),
+    });
     const slider = new HSlider(model.logEnergyProperty, LOG_ENERGY_RANGE, {
       ...COLLIDER_LAB_SLIDER_OPTIONS,
       constrainValue: (v: number) =>
         roundSymmetric(v / ENERGY_FRONTIER.LOG_SLIDER_KEYBOARD_STEP) * ENERGY_FRONTIER.LOG_SLIDER_KEYBOARD_STEP,
       keyboardStep: ENERGY_FRONTIER.LOG_SLIDER_KEYBOARD_STEP,
+      shiftKeyboardStep: ENERGY_FRONTIER.LOG_SLIDER_SHIFT_STEP,
       pageKeyboardStep: ENERGY_FRONTIER.LOG_SLIDER_PAGE_STEP,
+      pdomCreateAriaValueText: () => spokenEnergyProperty.value,
+      pdomDependencies: [spokenEnergyProperty],
       accessibleName: a11y.controls.energyStringProperty,
       accessibleHelpText: a11y.controls.energyHelpTextStringProperty,
     });
@@ -131,15 +141,25 @@ export class EnergyFrontierScreenView extends ScreenView {
         fill: ok ? ColliderLabColors.goodColorProperty : ColliderLabColors.badColorProperty,
       });
 
-    Multilink.multilink(
+    Multilink.multilinkAny(
       [
+        model.beamProperty,
         model.beamEnergyProperty,
         model.fixedTargetProperty,
         model.colliderProperty,
         model.equivalentProperty,
+        // Every pattern used below, or some lines would keep the old language.
+        strings.beamEnergyPatternStringProperty,
         strings.fixedPatternStringProperty,
+        strings.colliderPatternStringProperty,
+        strings.equivalentPatternStringProperty,
       ],
-      (energy, fixed, collider, equivalent) => {
+      () => {
+        const beam = model.beamProperty.value;
+        const energy = model.beamEnergyProperty.value;
+        const fixed = model.fixedTargetProperty.value;
+        const collider = model.colliderProperty.value;
+        const equivalent = model.equivalentProperty.value;
         energyText.string = StringUtils.fillIn(strings.beamEnergyPatternStringProperty.value, {
           value: formatEnergy(energy),
         });
@@ -159,14 +179,14 @@ export class EnergyFrontierScreenView extends ScreenView {
             text(strings.fixedCurveStringProperty),
             text(strings.colliderCurveStringProperty),
           ],
-          ...THRESHOLDS.map((t) => [
-            new Text(strings[`${t.id}StringProperty`]?.value ?? t.id, {
-              font: FONTS.PANEL,
-              fill: ColliderLabColors.textColorProperty,
-            }),
-            mark(fixed >= t.sqrtS),
-            mark(collider >= t.sqrtS),
-          ]),
+          ...thresholdsFor(beam, "fixed").map((fixedThreshold, i) => {
+            const colliderThreshold = thresholdsFor(beam, "collider")[i] ?? fixedThreshold;
+            return [
+              text(strings[`${fixedThreshold.id}StringProperty`]),
+              mark(fixed >= fixedThreshold.sqrtS),
+              mark(collider >= colliderThreshold.sqrtS),
+            ];
+          }),
         ];
       },
     );

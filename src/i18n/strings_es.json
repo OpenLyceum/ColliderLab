@@ -29,6 +29,7 @@
     "fullPattern": "CMS 2011, {{count}} eventos con dos muones",
     "loading": "Cargando eventos de CMS…",
     "loadFailed": "No se pudo cargar el archivo de eventos.",
+    "retry": "Reintentar",
     "clear": "Borrar",
     "fitTitle": "Ajustar el Z",
     "resolution": "Resolución del detector σ",
@@ -38,6 +39,7 @@
     "fitLifetimePattern": "τ = ħ/Γ = {{value}} × 10⁻²⁵ s",
     "fitPdgPattern": "PDG: m_Z = {{mass}} GeV/c², Γ = {{width}} GeV",
     "fitTooFew": "Muy pocos eventos cerca de 91 GeV.",
+    "fitUnresolved": "El σ supuesto explica por sí solo la anchura del pico: no se puede medir Γ.",
     "xAxis": "Masa invariante de los dos muones (GeV/c²)",
     "yAxis": "Eventos por intervalo",
     "credit": "Datos: colaboración CMS, CERN Open Data (CC0)",
@@ -64,6 +66,7 @@
     "truePattern": "pT real = {{pt}} GeV/c",
     "formula": "pT [GeV/c] = 0,3 · B [T] · r [m]",
     "kShortTitle": "Desintegración del K⁰<sub>S</sub>",
+    "noVertex": "Estas trazas no dan un vértice de desintegración. Pruebe otro evento.",
     "flightPattern": "Distancia de vuelo L<sub>T</sub> = {{value}} cm",
     "kaonPtPattern": "pT del kaón = {{value}} GeV/c → γβ = {{gb}}",
     "properTimePattern": "Tiempo propio t = L<sub>T</sub> / (γβ c) = {{value}} × 10⁻¹⁰ s",
@@ -118,7 +121,8 @@
         "controlArea": "Elija Explorar o el juego ¿Qué fue esto?, un tipo de colisión, nuevos eventos, el campo magnético, y mida la curvatura de una traza seleccionada.",
         "interactionHint": "Seleccione una traza para leer su radio y su momento, luego baje el campo y vea cómo se enroscan las trazas."
       },
-      "currentDetailsPattern": "Evento con {{tracks}} trazas y {{deposits}} depósitos en los calorímetros; momento transverso faltante {{missing}} GeV.",
+      "currentDetailsPattern": "Trazas: {{tracks}}. Depósitos en el ECAL: {{ecal}}. Depósitos en el HCAL: {{hcal}}. Partículas vistas en las cámaras de muones: {{muons}}. Momento transverso faltante: {{missing}} GeV/c.",
+      "trackDetailsPattern": "Traza {{number}} de {{count}}: {{measurement}}.",
       "controls": {
         "mode": "Modo",
         "modeHelpText": "Alternar entre el modo Explorar y el juego de identificación ¿Qué fue esto?.",
@@ -135,10 +139,7 @@
         "nextRound": "Evento siguiente"
       },
       "responses": {
-        "newEvent": "Se generó un nuevo evento de colisión.",
-        "trackSelected": "Traza seleccionada para medir su curvatura.",
-        "guessRight": "¡Correcto! Se identificó el proceso de colisión.",
-        "guessWrong": "No exactamente. Revise la firma de partículas revelada para este evento."
+        "newEventPattern": "Nuevo evento de colisión. {{details}}"
       }
     },
     "bumpHunt": {
@@ -147,7 +148,11 @@
         "controlArea": "Los controles eligen cómo llenar el histograma, un par a la vez, como flujo o todo de una vez, y cambian entre el espectro completo y la región del Z. Un panel de ajuste mide la masa, la anchura y la vida media del bosón Z.",
         "interactionHint": "Añada algunos pares a mano, luego active el flujo y observe cómo aparecen los picos."
       },
-      "currentDetailsPattern": "El histograma contiene {{count}} eventos.",
+      "currentDetailsPattern": "El histograma contiene {{count}} eventos. Rango de masa: {{range}}. {{fit}}",
+      "pairDetailsPattern": "Muon 1, carga {{charge1}}: E = {{e1}}, px = {{px1}}, py = {{py1}}, pz = {{pz1}}. Muon 2, carga {{charge2}}: E = {{e2}}, px = {{px2}}, py = {{py2}}, pz = {{pz2}}. Suma: E = {{e}}, px = {{px}}, py = {{py}}, pz = {{pz}}. Energías en GeV, momentos en GeV/c. m² = {{massSquared}} GeV²/c⁴, m = {{mass}} GeV/c².",
+      "fitDetailsPattern": "Ajuste del pico del Z: {{results}}.",
+      "noFit": "El pico del Z no se ha ajustado con estos eventos.",
+      "noPair": "No hay ningún par de muones cargado.",
       "controls": {
         "fillMode": "Modo de llenado",
         "fillModeHelpText": "Elegir si se añade un par de muones a la vez, se transmiten eventos en flujo continuo o se cargan los 100 000 eventos de CMS.",
@@ -159,16 +164,17 @@
         "resolution": "Resolución del detector",
         "resolutionHelpText": "Fijar la resolución en masa del detector usada al ajustar el pico del Z.",
         "fit": "Ajustar el pico del Z",
-        "fitHelpText": "Ajustar el pico cerca de 91 GeV para medir la masa, la anchura y la vida media del bosón Z.",
+        "fitHelpText": "Ajustar el pico cerca de 91 GeV para medir la masa, la anchura y la vida media del bosón Z. El ajuste pausa el flujo.",
         "add": "Añadir este par al histograma",
         "next": "Mostrar el evento siguiente",
+        "retry": "Volver a cargar los eventos",
         "clear": "Borrar el histograma",
         "labels": "Etiquetar resonancias"
       },
       "responses": {
-        "pairAdded": "Par de muones añadido al histograma.",
-        "fitComplete": "Ajuste del pico del bosón Z actualizado con masa, anchura y vida media.",
-        "fitTooFew": "Muy pocos eventos cerca de 91 GeV para ajustar el pico del Z."
+        "pairAddedPattern": "Par de muones con m = {{mass}} GeV/c² añadido. Eventos en el histograma: {{count}}.",
+        "nextPairPattern": "Nuevo par de muones: m² = {{massSquared}} GeV²/c⁴, m = {{mass}} GeV/c².",
+        "eventsLoaded": "Eventos de CMS cargados."
       }
     },
     "energyFrontier": {
@@ -182,7 +188,8 @@
         "beam": "Partícula del haz",
         "beamHelpText": "Elegir si se hacen colisionar protones o electrones.",
         "energy": "Energía del haz, logarítmica",
-        "energyHelpText": "Ajustar la energía del haz en escala logarítmica para comparar las energías de colisión de blanco fijo y colisionador."
+        "energyHelpText": "Ajustar la energía del haz en escala logarítmica para comparar las energías de colisión de blanco fijo y colisionador.",
+        "energyValuePattern": "{{value}} GeV"
       },
       "responses": {
         "beamChanged": "Partícula del haz actualizada; se refrescaron las curvas de colisión y los umbrales de producción."

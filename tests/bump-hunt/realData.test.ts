@@ -3,7 +3,7 @@
  * spectrum, and that the Z fit lands where the physics says it should.
  */
 import { describe, expect, it } from "vitest";
-import { BumpHuntModel } from "../../src/bump-hunt/model/BumpHuntModel.js";
+import { BumpHuntModel, RESOLUTION_RANGE } from "../../src/bump-hunt/model/BumpHuntModel.js";
 import { DimuonDataset, type PackedDimuons } from "../../src/bump-hunt/model/DimuonDataset.js";
 import packed from "../../src/bump-hunt/model/data/dimuons.json" with { type: "json" };
 import {
@@ -51,13 +51,28 @@ describe("CMS dimuon data", () => {
   });
 
   it("Z fit gives m ≈ 91 GeV and Γ ≈ 2.5 GeV for σ = 1.3 GeV", () => {
-    const result = fitZ(zRegionSpectrum(), 1.3);
+    const outcome = fitZ(zRegionSpectrum(), 1.3);
+    const result = outcome.status === "ok" ? outcome.result : null;
     expect(result?.mass).toBeGreaterThan(90.4);
     expect(result?.mass).toBeLessThan(91.5);
     expect(result?.width).toBeGreaterThan(2.0);
     expect(result?.width).toBeLessThan(3.2);
     expect(result?.lifetime).toBeGreaterThan(2e-25);
     expect(result?.lifetime).toBeLessThan(3.3e-25);
+  });
+
+  it("gives finite results or admits defeat over the whole σ range", () => {
+    for (let tenths = 0; tenths <= 10 * RESOLUTION_RANGE.max; tenths++) {
+      const sigma = tenths / 10;
+      const outcome = fitZ(zRegionSpectrum(), sigma);
+      if (outcome.status === "ok") {
+        const { massError, width, widthError, lifetime } = outcome.result;
+        expect([massError, width, widthError, lifetime].every(Number.isFinite), `σ = ${sigma}`).toBe(true);
+        expect(widthError, `σ = ${sigma}`).toBeLessThan(width);
+      }
+      // The observed peak is ~3.8 GeV wide, so σ ≥ 2.6 GeV leaves nothing for Γ.
+      expect(outcome.status, `σ = ${sigma}`).toBe(sigma < 2.55 ? "ok" : "unresolved");
+    }
   });
 
   it("model streams events into the histogram", () => {

@@ -139,6 +139,8 @@ export const K_SHORT = {
   /** Accepted transverse flight length, m (closer is unresolvable; farther leaves too few hits). */
   MIN_FLIGHT_LENGTH: 0.03,
   MAX_FLIGHT_LENGTH: 0.6,
+  /** Tolerance when comparing a fitted vertex radius with the tracker layers, m. */
+  VERTEX_LAYER_TOLERANCE: 0.01,
   /** Display scale: proper time shown in units of 10⁻¹⁰ s. */
   DISPLAY_TIME_SCALE: 1e-10,
 } as const;
@@ -203,6 +205,13 @@ export const Z_FIT = {
   MAX_WIDTH: 30,
   /** Starting width guess (GeV). */
   START_WIDTH: 2.5,
+  /** Finite-difference steps for the error estimate: signal (fraction, floor), mass, width, background, slope. */
+  ERROR_STEP_SIGNAL_FRACTION: 0.01,
+  ERROR_STEP_SIGNAL_MIN: 1,
+  ERROR_STEP_MASS: 0.02,
+  ERROR_STEP_WIDTH: 0.02,
+  ERROR_STEP_BACKGROUND: 0.05,
+  ERROR_STEP_SLOPE: 0.005,
   /** FWHM ↔ σ factor 2√(2 ln 2). */
   FWHM_SIGMA_FACTOR: 2.354820045,
   /** Display scale: lifetime shown in units of 10⁻²⁵ s. */
@@ -220,6 +229,7 @@ export const BUMP_HUNT = {
   RESOLUTION_DELTA: 0.1,
   /** log₁₀(rate) slider step (also used to quantize the thumb). */
   LOG_RATE_KEYBOARD_STEP: 0.25,
+  LOG_RATE_SHIFT_STEP: 0.05,
   LOG_RATE_PAGE_STEP: 1,
 } as const;
 
@@ -235,6 +245,9 @@ export const ENERGY_FRONTIER = {
   SCIENTIFIC_THRESHOLD: 1e4,
   SMALL_VALUE_THRESHOLD: 10,
   LOG_SLIDER_KEYBOARD_STEP: 0.1,
+  LOG_SLIDER_SHIFT_STEP: 0.02,
+  /** Significant figures of the beam energy in the slider's spoken value. */
+  SPOKEN_ENERGY_SIGNIFICANT_FIGURES: 3,
   LOG_SLIDER_PAGE_STEP: 1,
 } as const;
 
@@ -324,6 +337,9 @@ export const BUMP_HUNT_LAYOUT = {
   PANEL_WIDTH: 330,
   LABEL_INSET: 40,
   STATUS_BOTTOM_INSET: 6,
+  STATUS_SPACING: 4,
+  /** Keeps the status line clear of the data credit beside it. */
+  STATUS_WIDTH_INSET: 20,
   CREDIT_OPACITY: 0.7,
   RADIO_SPACING: 5,
   CONTROLS_SPACING: 7,
@@ -378,6 +394,8 @@ export const ENERGY_FRONTIER_LAYOUT = {
   TICK_OFFSET: 4,
   THRESHOLD_DASH: [4, 5] as const,
   THRESHOLD_OPACITY: 0.55,
+  /** Fixed-target threshold lines end at this fraction of the chart width when they differ from the collider's. */
+  FIXED_THRESHOLD_WIDTH_FRACTION: 0.72,
   CURVE_LOG_STEP: 0.05,
   CURVE_LINE_WIDTH: 3,
   COLLIDER_LABEL_AT_ENERGY: 1e8,
@@ -428,8 +446,6 @@ export const Z_FIT_PANEL_SETTINGS = {
   WIDTH_VALUE_DECIMAL_PLACES: 2, // digits
   WIDTH_ERROR_DECIMAL_PLACES: 2, // digits
   PDG_TEXT_DECIMAL_PLACES: 2, // digits
-
-  TOO_FEW_TEXT_MAX_WIDTH_OFFSET: 90, // px
 
   RESULTS_SPACING: 3,
   /** Vertical spacing of the panel's root VBox (px). */

@@ -81,10 +81,19 @@ export type ZFitResult = {
 };
 
 /**
- * Fits the Z peak. `histogram` must use linear bins.
- * Returns null when the window holds too few events to fit.
+ * What a fit attempt gave:
+ *  - "ok":         a result with finite errors;
+ *  - "tooFew":     too few events in the window for a meaningful fit;
+ *  - "unresolved": the assumed resolution alone accounts for the peak's width,
+ *                  so Γ runs into its lower limit and nothing can be quoted.
  */
-export function fitZ(histogram: MassHistogram, resolution: number, window = Z_FIT_WINDOW): ZFitResult | null {
+export type ZFitOutcome =
+  | { readonly status: "ok"; readonly result: ZFitResult }
+  | { readonly status: "tooFew" }
+  | { readonly status: "unresolved" };
+
+/** Fits the Z peak. `histogram` must use linear bins. */
+export function fitZ(histogram: MassHistogram, resolution: number, window = Z_FIT_WINDOW): ZFitOutcome {
   const bins: { center: number; width: number; count: number }[] = [];
   for (let i = 0; i < histogram.binCount; i++) {
     const center = histogram.center(i);
@@ -94,7 +103,7 @@ export function fitZ(histogram: MassHistogram, resolution: number, window = Z_FI
   }
   const total = bins.reduce((sum, b) => sum + b.count, 0);
   if (total < Z_FIT.MIN_EVENTS) {
-    return null;
+    return { status: "tooFew" };
   }
   const sigma = Math.max(0, resolution);
 
@@ -132,19 +141,36 @@ export function fitZ(histogram: MassHistogram, resolution: number, window = Z_FI
     steps.map((s) => s / 4),
   ).parameters;
 
-  const errors = uncertaintiesFromNll(nll, parameters, [
-    Math.max(1, 0.01 * (parameters[0] ?? 1)),
-    0.02,
-    0.02,
-    0.05,
-    0.005,
-  ]);
   const [signal = 0, mass = 0, width = 0, background = 0, slope = 0] = parameters;
+  if (width <= Z_FIT.MIN_WIDTH + Z_FIT.ERROR_STEP_WIDTH) {
+    return { status: "unresolved" };
+  }
+  const peakSteps = [
+    Math.max(Z_FIT.ERROR_STEP_SIGNAL_MIN, Z_FIT.ERROR_STEP_SIGNAL_FRACTION * signal),
+    Z_FIT.ERROR_STEP_MASS,
+    Z_FIT.ERROR_STEP_WIDTH,
+  ];
+  let errors = uncertaintiesFromNll(nll, parameters, [
+    ...peakSteps,
+    Z_FIT.ERROR_STEP_BACKGROUND,
+    Z_FIT.ERROR_STEP_SLOPE,
+  ]);
+  if (!errors.every(Number.isFinite)) {
+    // In a small sample the background can sit at zero, where −ln L has no curvature; hold it fixed.
+    errors = uncertaintiesFromNll((p) => nll([...p, background, slope]), [signal, mass, width], peakSteps);
+  }
+  const massError = errors[1] ?? Number.NaN;
   const widthError = errors[2] ?? Number.NaN;
+  if (!(Number.isFinite(massError) && Number.isFinite(widthError))) {
+    return { status: "tooFew" };
+  }
+  if (widthError >= width) {
+    return { status: "unresolved" }; // Γ is consistent with zero
+  }
   const binWidth = bins[0]?.width ?? 1;
-  return {
+  const result: ZFitResult = {
     mass,
-    massError: errors[1] ?? Number.NaN,
+    massError,
     width,
     widthError,
     signal,
@@ -154,4 +180,5 @@ export function fitZ(histogram: MassHistogram, resolution: number, window = Z_FI
     resolution: sigma,
     model: (m: number) => expected(parameters, m, binWidth),
   };
+  return { status: "ok", result };
 }

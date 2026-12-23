@@ -43,4 +43,38 @@ describe("EventDisplayModel", () => {
     model.guess(truth); // ignored after answering
     expect(model.roundsProperty.value).toBe(1);
   });
+
+  it("hides the displaced vertex in the game until the student answers", () => {
+    const model = new EventDisplayModel(2);
+    expect(model.vertexRevealedProperty.value).toBe(true);
+    model.modeProperty.value = "game";
+    expect(model.vertexRevealedProperty.value).toBe(false);
+    model.guess("zToMuMu");
+    expect(model.vertexRevealedProperty.value).toBe(true);
+    model.newRound();
+    expect(model.vertexRevealedProperty.value).toBe(false);
+  });
+
+  it("reset restores the settings, the score and the banked decays", () => {
+    const model = new EventDisplayModel(9);
+    model.processProperty.value = "kShortToPiPi";
+    model.bankKShort();
+    model.bFieldProperty.value = 1;
+    model.showMissingPtProperty.value = false;
+    model.modeProperty.value = "game";
+    model.guess(model.eventProperty.value.process);
+    model.selectTrack(0);
+    model.reset();
+    expect(model.modeProperty.value).toBe("explore");
+    expect(model.processProperty.value).toBe("zToMuMu");
+    expect(model.eventProperty.value.process).toBe("zToMuMu");
+    expect(model.bFieldProperty.value).toBe(3.8);
+    expect(model.showMissingPtProperty.value).toBe(true);
+    expect(model.showTruthProperty.value).toBe(false);
+    expect(model.selectedTrackProperty.value).toBeNull();
+    expect(model.kShortTimesProperty.value).toHaveLength(0);
+    expect(model.scoreProperty.value).toBe(0);
+    expect(model.roundsProperty.value).toBe(0);
+    expect(model.gameStateProperty.value).toBe("guessing");
+  });
 });

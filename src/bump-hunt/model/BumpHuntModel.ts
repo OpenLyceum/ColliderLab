@@ -17,6 +17,7 @@
 
 import {
   BooleanProperty,
+  DerivedProperty,
   Emitter,
   NumberProperty,
   Property,
@@ -27,9 +28,15 @@ import type { TModel } from "scenerystack/joist";
 import { BUMP_HUNT } from "../../ColliderLabConstants.js";
 import { SeededRandom } from "../../common/model/random.js";
 import { type DimuonDataset, type DimuonEvent, loadDimuonDataset } from "./DimuonDataset.js";
-import { emptyLogHistogram, emptyZHistogram, fullSpectrum, zRegionSpectrum } from "./dimuonSpectrum.js";
+import {
+  emptyLogHistogram,
+  emptyZHistogram,
+  fullSpectrum,
+  SPECTRUM_EVENTS,
+  zRegionSpectrum,
+} from "./dimuonSpectrum.js";
 import type { MassHistogram } from "./MassHistogram.js";
-import { fitZ, type ZFitResult } from "./zFit.js";
+import { fitZ, type ZFitOutcome, type ZFitResult } from "./zFit.js";
 
 const FILL_MODES = ["pair", "stream", "full"] as const;
 export type FillMode = (typeof FILL_MODES)[number];
@@ -39,6 +46,10 @@ export type ViewRange = (typeof VIEW_RANGES)[number];
 
 const LOAD_STATES = ["idle", "loading", "ready", "failed"] as const;
 export type LoadState = (typeof LOAD_STATES)[number];
+
+/** The state of the Z fit: not asked for, or what the last attempt gave. */
+export type FitState = { readonly status: "idle" } | ZFitOutcome;
+const NO_FIT: FitState = { status: "idle" };
 
 /** Events per second in "stream" mode. */
 export const STREAM_RATE_RANGE = BUMP_HUNT.STREAM_RATE_RANGE;
@@ -66,8 +77,19 @@ export class BumpHuntModel implements TModel {
   public readonly currentEventAddedProperty = new BooleanProperty(false);
   /** Events the student has histogrammed (pair + stream). */
   public readonly filledCountProperty = new NumberProperty(0);
-  private readonly _fitResultProperty = new Property<ZFitResult | null>(null);
-  public readonly fitResultProperty: TReadOnlyProperty<ZFitResult | null> = this._fitResultProperty;
+  /** Events in the histogram on display, whichever mode filled it. */
+  public readonly displayedCountProperty: TReadOnlyProperty<number> = new DerivedProperty(
+    [this.fillModeProperty, this.filledCountProperty],
+    (mode, filled) => (mode === "full" ? SPECTRUM_EVENTS : filled),
+  );
+  private readonly _fitStateProperty = new Property<FitState>(NO_FIT);
+  /** The Z fit of the histogram as it stands; back to "idle" whenever its contents change. */
+  public readonly fitStateProperty: TReadOnlyProperty<FitState> = this._fitStateProperty;
+  /** The fitted values, or null when there are none to quote. */
+  public readonly fitResultProperty: TReadOnlyProperty<ZFitResult | null> = new DerivedProperty(
+    [this._fitStateProperty],
+    (fit) => (fit.status === "ok" ? fit.result : null),
+  );
 
   /** Fires whenever histogram contents change, so the view redraws. */
   public readonly histogramChangedEmitter = new Emitter();
@@ -80,11 +102,15 @@ export class BumpHuntModel implements TModel {
   public readonly fullZHistogram: MassHistogram = zRegionSpectrum();
 
   private dataset: DimuonDataset | null = null;
+  private readonly loadDataset: () => Promise<DimuonDataset>;
+  private pendingLoad: Promise<void> | null = null;
   private order: Uint32Array | null = null;
   private cursor = 0;
   private streamCarry = 0;
 
-  public constructor() {
+  /** `loadDataset` can be replaced in tests to delay or fail the load. */
+  public constructor(loadDataset: () => Promise<DimuonDataset> = loadDimuonDataset) {
+    this.loadDataset = loadDataset;
     this.fillModeProperty.link((mode) => {
       if (mode !== "full") {
         // ensureLoaded() reports failure through loadStateProperty.
@@ -93,10 +119,10 @@ export class BumpHuntModel implements TModel {
       if (mode !== "stream") {
         this.isStreamingProperty.value = false;
       }
-      this._fitResultProperty.value = null;
+      this._fitStateProperty.value = NO_FIT;
     });
     this.resolutionProperty.lazyLink(() => {
-      if (this.fitResultProperty.value) {
+      if (this.fitStateProperty.value.status !== "idle") {
         this.fitZ();
       }
     });
@@ -111,22 +137,32 @@ export class BumpHuntModel implements TModel {
     return this.fillModeProperty.value === "full" ? this.fullZHistogram : this.zHistogram;
   }
 
-  /** Starts the lazy load of the event file. Safe to call repeatedly. */
+  /** Starts the lazy load of the event file, or retries a failed one. Safe to call repeatedly. */
   public ensureLoaded(): Promise<void> {
     if (this.dataset) {
       return Promise.resolve();
     }
-    this.loadStateProperty.value = "loading";
-    return loadDimuonDataset().then(
-      (dataset) => this.setDataset(dataset),
-      () => {
-        this.loadStateProperty.value = "failed";
-      },
-    );
+    if (!this.pendingLoad) {
+      this.loadStateProperty.value = "loading";
+      this.pendingLoad = this.loadDataset().then(
+        (dataset) => {
+          this.pendingLoad = null;
+          this.setDataset(dataset);
+        },
+        () => {
+          this.pendingLoad = null;
+          this.loadStateProperty.value = "failed";
+        },
+      );
+    }
+    return this.pendingLoad;
   }
 
   /** Injects a dataset directly (tests, or a pre-loaded file). */
   public setDataset(dataset: DimuonDataset): void {
+    if (dataset === this.dataset) {
+      return; // restarting the sequence would repeat events already used
+    }
     this.dataset = dataset;
     this.order = shuffledOrder(dataset.size, SHUFFLE_SEED);
     this.cursor = 0;
@@ -170,7 +206,7 @@ export class BumpHuntModel implements TModel {
     const [a, b] = event.muons;
     this.fill(a.fourVector.plus(b.fourVector).mass);
     this.currentEventAddedProperty.value = true;
-    this.histogramChangedEmitter.emit();
+    this.histogramChanged();
   }
 
   /** Adds `count` events at once; returns how many were added. */
@@ -189,7 +225,7 @@ export class BumpHuntModel implements TModel {
       added++;
     }
     if (added > 0) {
-      this.histogramChangedEmitter.emit();
+      this.histogramChanged();
     }
     return added;
   }
@@ -198,6 +234,12 @@ export class BumpHuntModel implements TModel {
     this.logHistogram.add(mass);
     this.zHistogram.add(mass);
     this.filledCountProperty.value += 1;
+  }
+
+  /** A fit describes the sample it was made from, so new contents discard it. */
+  private histogramChanged(): void {
+    this._fitStateProperty.value = NO_FIT;
+    this.histogramChangedEmitter.emit();
   }
 
   /** Events still unused in the shuffled sequence. */
@@ -209,20 +251,21 @@ export class BumpHuntModel implements TModel {
     this.logHistogram.clear();
     this.zHistogram.clear();
     this.filledCountProperty.reset();
-    this._fitResultProperty.reset();
     this.cursor = 0;
     this.streamCarry = 0;
     this.currentEventProperty.value = null;
     this.nextEvent();
-    this.histogramChangedEmitter.emit();
+    this.histogramChanged();
   }
 
-  /** Fits the Z peak of the displayed histogram. */
+  /** Fits the Z peak of the displayed histogram. Pauses the stream, which would make the fit stale at once. */
   public fitZ(): void {
-    this._fitResultProperty.value = fitZ(this.displayedZHistogram, this.resolutionProperty.value);
+    this.isStreamingProperty.value = false;
+    this._fitStateProperty.value = fitZ(this.displayedZHistogram, this.resolutionProperty.value);
   }
 
   public reset(): void {
+    this._fitStateProperty.value = NO_FIT;
     this.isStreamingProperty.reset();
     this.streamRateProperty.reset();
     this.showResonanceLabelsProperty.reset();
