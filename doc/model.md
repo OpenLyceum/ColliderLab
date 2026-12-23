@@ -57,8 +57,11 @@ between 3 cm and 60 cm (closer is unresolvable; farther leaves too few hits).
 - **Sagitta** uses the first and last hits for a chord of length L. The distance s from the
   middle hit by index to that line gives r ≈ L²/(8s) + s/2. This would be exact for a point
   halfway along the arc. The detector layers have uneven spacing.
-- **Kaon lifetime** uses the two fitted circles (the intersection nearer the first hits) for the vertex. Add the pions' momenta tangent to their circles
-  at the vertex for the kaon pT. Then t = L<sub>T</sub> m / (pT c). The banked mean can differ from
+- **Kaon lifetime** takes the vertex from the two fitted circles, which cross twice. The kaon's summed momentum must
+  point away from the beam, and each track's first hit must be in the first layer outside the vertex. If both
+  crossings pass, the one nearer the beam is used. At 3.8 T about 2 % of vertices are still more than 2 cm off, and in
+  about 3 % of decays the circles miss each other, so the panel says there is no vertex.
+  Add the pions' momenta tangent to their circles at the vertex for the kaon pT. Then t = L<sub>T</sub> m / (pT c). The banked mean can differ from
   τ = 0.8954 × 10⁻¹⁰ s because the flight window rejects both short and long decays.
 
 ## Bump Hunt
@@ -82,7 +85,9 @@ background. σ is the student's choice (0–3 GeV, default 1.3 GeV) because Γ a
 events. With σ = 1.3 GeV the full snapshot gives
 m<sub>Z</sub> ≈ 90.77 ± 0.04 GeV and Γ ≈ 2.60 ± 0.10 GeV, so τ = ħ/Γ ≈ 2.53 × 10⁻²⁵ s.
 The errors reflect fit curvature alone. The fit applies no momentum-scale correction.
-At σ = 0 the whole observed width is attributed to Γ (≈ 3.8 GeV).
+At σ = 0 the whole observed width is attributed to Γ (≈ 3.8 GeV). From about σ = 2.6 GeV the smearing alone accounts
+for the peak, Γ is consistent with zero, and the panel says it cannot be measured instead of quoting numbers.
+A fit describes the sample it was made from: adding events discards it, and fitting pauses the stream.
 
 ## Energy Frontier
 
@@ -92,7 +97,15 @@ protons. An electron beam is also available.
 Fixed target: s = m<sub>b</sub>² + m<sub>t</sub>² + 2E m<sub>t</sub> (protons as the target).
 Collider: √s = 2E. A collider is worth a fixed-target beam of E = (s − m<sub>b</sub>² − m<sub>t</sub>²)/(2m<sub>t</sub>):
 the LHC's 13.6 TeV is about 10⁸ GeV on a fixed target. Thresholds are the summed rest masses of the
-minimal final state (p p p p̄, p p J/ψ, …, Z H, t t̄). The Bevatron (6.2 GeV kinetic, 1955) gives
+minimal final state, which depends on what collides:
+
+| Beam | Fixed target | Collider |
+|---|---|---|
+| Protons | p p → p p X | p p → p p X |
+| Electrons | e p → e p X | e⁺e⁻ → X, except e⁺e⁻ → Z H for the Higgs |
+
+X is p p̄, J/ψ, Υ, Z, W⁺W⁻, H or t t̄. An e⁺e⁻ pair annihilates, so it makes the J/ψ at √s = 3.10 GeV, while two
+protons need 4.97 GeV. The Higgs couples too weakly to electrons for e⁺e⁻ → H to be useful. The Bevatron (6.2 GeV kinetic, 1955) gives
 √s = 3.8 GeV, just over the 3.75 GeV antiproton threshold.
 
 ## Simplifications and assumptions
@@ -100,7 +113,7 @@ minimal final state (p p p p̄, p p J/ψ, …, Z H, t t̄). The Bevatron (6.2 Ge
 The barrel omits material losses and detailed shower development. Its synthetic events and
 acceptance cuts do not describe CMS production rates. The Z width depends on the assumed
 resolution and background. Energy Frontier compares kinematic thresholds alone, without
-parton distributions, reaction probabilities or beam-specific selection rules.
+parton distributions or reaction probabilities.
 
 ## References
 
